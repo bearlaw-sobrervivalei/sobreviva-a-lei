@@ -720,7 +720,7 @@
             </div>
 
             <!-- Carregar Artigos Atualizados do Supabase (Sincronização Diária Planalto) -->
-            <div class="pt-2 border-t border-slate-800/80 space-y-2">
+            <div id="planalto-loader-box" class="pt-2 border-t border-slate-800/80 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <span class="font-bold text-slate-200 flex items-center gap-1.5">
                   <i data-lucide="refresh-cw" class="w-3 h-3 text-sky-400"></i>
@@ -741,6 +741,26 @@
                   <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
                   Carregar Artigos
                 </button>
+              </div>
+            </div>
+
+            <!-- Instrução automática quando o usuário seleciona Súmulas (STF / STJ) -->
+            <div id="sumula-guide-box" class="hidden pt-2.5 border-t border-slate-800/80 space-y-2">
+              <div class="rounded-lg bg-sky-500/15 border border-sky-500/35 p-3 text-xs space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="font-bold text-slate-100 flex items-center gap-1.5">
+                    <i data-lucide="info" class="w-3.5 h-3.5 text-sky-400 shrink-0"></i>
+                    Como inserir as Súmulas para jogar:
+                  </span>
+                  <a id="sumula-guide-link" href="https://jurisprudencia.stf.jus.br/" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 font-bold text-[11px] hover:opacity-90 transition">
+                    Abrir Portal Oficial ↗
+                  </a>
+                </div>
+                <p class="text-[11px] text-slate-300 leading-relaxed">
+                  1. Clique no botão <strong>Abrir Portal Oficial ↗</strong> acima.<br />
+                  2. Copie os enunciados das súmulas que deseja estudar (ex.: <em>Súmula 676...</em>) e cole na caixa de texto abaixo.<br />
+                  3. O jogo separa cada súmula automaticamente nos degraus da ponte, gera as questões e salva o seu progresso para a medalha!
+                </p>
               </div>
             </div>
           </div>
@@ -1959,7 +1979,7 @@ III - conceder liberdade provisória, com ou sem fiança.`;
       { code: 'LEP', aliases: ['LEI DE EXECUCAO PENAL', 'LEI DE EXECUÇÃO PENAL'], full: 'Lei de Execução Penal (Lei 7.210/1984)', totalArticles: 204, url: 'https://www.planalto.gov.br/ccivil_03/leis/l7210.htm' },
       { code: 'LLC', aliases: ['LEI DE LICITACOES', 'LEI DE LICITAÇÕES', 'LEI 14.133', 'NLLC'], full: 'Lei de Licitações e Contratos (Lei 14.133/2021)', totalArticles: 194, url: 'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm' },
       { code: 'SUM-STF', isSumula: true, sourceLabel: 'Portal STF ↗', aliases: ['STF', 'SUMULAS STF', 'SÚMULAS STF', 'SUMULAS DO STF', 'SÚMULAS DO STF'], full: 'Súmulas do STF (Não Vinculantes)', totalArticles: 736, url: 'https://jurisprudencia.stf.jus.br/pages/search?classeNumeroIncidente=n%C3%A3o%20vinculante&base=sumulas&pesquisa_inteiro_teor=false&sinonimo=true&plural=true&radicais=false&buscaExata=true&page=1&pageSize=10&sort=date&sortBy=desc&isAdvanced=true' },
-      { code: 'SUM-STJ', isSumula: true, sourceLabel: 'PDF Oficial STJ ↗', aliases: ['STJ', 'SUMULAS STJ', 'SÚMULAS STJ', 'SUMULAS DO STJ', 'SÚMULAS DO STJ'], full: 'Súmulas do STJ (Portal Oficial)', totalArticles: 676, url: 'https://scon.stj.jus.br/docs_internet/jurisprudencia/tematica/download/SU/RamosDoDireito/SumulasSTJ_Ramos.pdf' }
+      { code: 'SUM-STJ', isSumula: true, sourceLabel: 'PDF Oficial STJ ↗', aliases: ['STJ', 'SUMULAS STJ', 'SÚMULAS STJ', 'SUMULAS DO STJ', 'SÚMULAS DO STJ'], full: 'Súmulas do STJ (Portal Oficial)', totalArticles: 676, url: 'https://scon.stj.jus.br/docs_internet/sumulas/download/SelecaoSumulas20261201233035861.pdf' }
     ];
 
     // Training bots clearly labeled as [Bot de Treino] for live leaderboard progression
@@ -3524,7 +3544,10 @@ ${rawText}`;
           .limit(40);
         if (error) throw new Error(error.message || 'Erro ao ler tabela');
         if (!Array.isArray(rows) || !rows.length) {
-          showToast(`Nenhum artigo sincronizado ainda para ${code} (${fromArt}–${toArt}). Rode a Edge Function sync-planalto no Supabase ou cole o texto do Planalto.`, 'warn');
+          const msg = classic && classic.isSumula
+            ? `Súmulas de ${code} ainda não estão no banco. Clique no link oficial acima (${classic.sourceLabel || 'Portal'}), copie as súmulas desejadas e cole na caixa abaixo para jogar!`
+            : `Nenhum artigo sincronizado ainda para ${code} (${fromArt}–${toArt}). Rode a Edge Function sync-planalto no Supabase ou cole o texto do Planalto.`;
+          showToast(msg, 'warn');
           return;
         }
         $('law-input').value = rows.map(r => normalizeBrazilianLawText(r.body)).join('\n\n');
@@ -3859,6 +3882,17 @@ ${rawText}`;
         totalInput.classList.remove('opacity-75');
         planaltoA.classList.add('hidden');
         if (catSel) catSel.value = '__custom__';
+      }
+
+      const isSum = Boolean(classic && classic.isSumula);
+      const loaderBox = $('planalto-loader-box');
+      const sumGuide = $('sumula-guide-box');
+      const sumLink = $('sumula-guide-link');
+      if (loaderBox) loaderBox.classList.toggle('hidden', isSum);
+      if (sumGuide) sumGuide.classList.toggle('hidden', !isSum);
+      if (isSum && sumLink && classic) {
+        sumLink.href = classic.url;
+        sumLink.textContent = `Abrir ${classic.sourceLabel || 'Portal Oficial ↗'}`;
       }
 
       const prog = getDiplomaProgress(lawName, totalInput.value);
