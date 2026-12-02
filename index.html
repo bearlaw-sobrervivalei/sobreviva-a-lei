@@ -461,6 +461,22 @@
       }
     }
 
+    @keyframes miniTimerBlink {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.72; transform: scale(1.04); }
+    }
+    #floating-timer-badge {
+      background: rgba(136, 19, 55, 0.92) !important;
+      border: 2px solid #fda4af !important;
+      box-shadow: 3px 3px 0px #4c0519 !important;
+      color: #ffffff !important;
+      font-family: 'Press Start 2P', monospace !important;
+      animation: miniTimerBlink 0.7s ease-in-out infinite;
+    }
+    #floating-timer-badge * {
+      color: #ffffff !important;
+    }
+
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #f2e8fa; }
     ::-webkit-scrollbar-thumb { background: #c9b0df; border-radius: 999px; }
@@ -551,6 +567,11 @@
           <i data-lucide="bar-chart-3" class="w-3.5 h-3.5"></i>
           Ranking
         </button>
+        <button id="tab-atualizacoes" type="button" class="hub-tab px-4 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-1.5 whitespace-nowrap transition">
+          <i data-lucide="bell-ring" class="w-3.5 h-3.5"></i>
+          Atualizações
+          <span id="tab-updates-badge" class="hidden px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-mono animate-pulse">0</span>
+        </button>
       </div>
     </div>
 
@@ -563,10 +584,29 @@
         </div>
       </div>
     </div>
+
+    <!-- Legislative Change Alert Banner (shown when new updates detected in Planalto) -->
+    <div id="legislative-alert-banner" class="hidden border-t border-rose-500/35 bg-rose-500/15 px-4 py-2">
+      <div class="max-w-5xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <i data-lucide="bell-ring" class="w-4 h-4 text-rose-400 shrink-0"></i>
+          <span id="legislative-alert-text" class="font-semibold text-slate-100">Nova alteração legislativa detectada no Planalto!</span>
+        </div>
+        <button id="btn-open-updates-from-banner" type="button" class="px-2.5 py-1 rounded bg-rose-500 text-white text-[10px] font-bold transition">
+          Ver Tabela Comparativa →
+        </button>
+      </div>
+    </div>
   </header>
 
   <!-- Toast Notification -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Compact Blinking Corner Timer (<=15s when scrolled past main timer) -->
+  <div id="floating-timer-badge" class="hidden fixed bottom-3 right-3 z-40 pointer-events-none px-3 py-1.5 rounded flex items-center gap-1.5 text-xs select-none" aria-live="polite">
+    <i data-lucide="alarm-clock" class="w-3.5 h-3.5 shrink-0"></i>
+    <span id="floating-timer-text">00:15</span>
+  </div>
 
   <!-- Main Content Container -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
@@ -763,7 +803,7 @@
               <div class="space-y-1.5">
                 <div class="flex items-center justify-between">
                   <label for="input-steps" class="text-xs font-semibold uppercase tracking-wider text-slate-300">
-                    Passos na Ponte (4 a 10)
+                    Passos na Ponte (mín. 4–10 • máx. 20 linhas)
                   </label>
                   <span id="label-steps" class="text-xs font-mono font-bold text-emerald-300">6 passos</span>
                 </div>
@@ -985,6 +1025,50 @@
               </tr>
             </thead>
             <tbody id="ranking-tbody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1D: ATUALIZAÇÕES LEGISLATIVAS ==================== -->
+    <section id="view-updates" class="hidden space-y-6">
+      <div class="glass-card rounded-2xl p-6 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-100 flex items-center gap-2">
+              <i data-lucide="scale" class="w-5 h-5 text-rose-400"></i>
+              Atualizações Legislativas (Planalto)
+            </h2>
+            <p class="text-xs text-slate-400 mt-1">
+              Sempre que o robô diário detectar mudança na redação de um artigo no Planalto, o comparativo <strong>Antes × Depois</strong> aparece automaticamente aqui.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="filter-updates-law" class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-100 focus:outline-none">
+              <option value="ALL">Todos os diplomas</option>
+            </select>
+            <button id="btn-refresh-updates" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              Atualizar
+            </button>
+            <button id="btn-mark-updates-read" type="button" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 text-xs font-bold transition">
+              Marcar como lidas
+            </button>
+          </div>
+        </div>
+
+        <!-- Comparison Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="border-b-2 border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="py-3 px-3 whitespace-nowrap">Data / Diploma</th>
+                <th class="py-3 px-3 w-[42%]">Redação Anterior</th>
+                <th class="py-3 px-3 w-[42%]">Nova Redação (Planalto)</th>
+              </tr>
+            </thead>
+            <tbody id="updates-tbody" class="divide-y divide-slate-800/70 align-top"></tbody>
           </table>
         </div>
       </div>
@@ -1282,48 +1366,64 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL: CRIAR / EDITAR NOME DE USUÁRIO ==================== -->
+  <!-- ==================== MODAL: CADASTRO & LOGIN (CONTA ÚNICA) ==================== -->
   <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4">
+    <div class="glass-card rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
           <i data-lucide="user-circle-2" class="w-5 h-5 text-sky-400"></i>
-          Seu Nome de Usuário
+          Conta do Sobrevivente
         </h3>
         <button id="close-modal-profile" type="button" class="text-slate-400 hover:text-slate-100">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
-      <p class="text-xs text-slate-300 leading-relaxed">
-        Crie ou digite seu <strong>nome de usuário</strong> para salvar e recuperar toda a sua progressão (artigos lidos, streak, XP e medalhas) na nuvem pelo Supabase em qualquer celular ou computador.
+
+      <!-- Auth Mode Tabs -->
+      <div class="grid grid-cols-2 gap-2">
+        <button id="auth-tab-register" type="button" class="px-3 py-2 rounded-lg border text-xs font-bold transition font-ctrl-active">
+          Criar Conta
+        </button>
+        <button id="auth-tab-login" type="button" class="px-3 py-2 rounded-lg border border-slate-700 bg-slate-950 text-xs font-bold text-slate-300 transition">
+          Já tenho conta (Entrar)
+        </button>
+      </div>
+
+      <p id="auth-mode-desc" class="text-xs text-slate-300 leading-relaxed">
+        Cadastre um <strong>nome de usuário único</strong>, uma <strong>senha/PIN</strong> e escolha um <strong>emoji exclusivo</strong> (nenhum outro jogador poderá repetir o seu nome ou emoji).
       </p>
 
       <div class="space-y-3">
-        <div class="space-y-1.5">
+        <div class="space-y-1">
           <label for="input-modal-username" class="block text-xs font-semibold text-slate-300">Nome de usuário</label>
-          <input id="input-modal-username" type="text" maxlength="22" placeholder="Ex.: @ana.direito ou João MP" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm font-bold text-slate-100 focus:outline-none focus:border-sky-500" />
+          <input id="input-modal-username" type="text" maxlength="22" placeholder="Ex.: @raissa ou joao.mp" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm font-bold text-slate-100 focus:outline-none focus:border-sky-500" />
         </div>
 
-        <div class="space-y-1.5">
-          <span class="block text-xs font-semibold text-slate-300">Escolha seu ícone</span>
-          <div id="avatar-picker" class="flex flex-wrap gap-2">
-            <button type="button" data-avatar="⚖️" class="avatar-opt w-10 h-10 rounded-xl border border-slate-700 bg-slate-950 text-lg flex items-center justify-center hover:scale-105 transition">⚖️</button>
-            <button type="button" data-avatar="🛡️" class="avatar-opt w-10 h-10 rounded-xl border border-slate-700 bg-slate-950 text-lg flex items-center justify-center hover:scale-105 transition">🛡️</button>
-            <button type="button" data-avatar="📚" class="avatar-opt w-10 h-10 rounded-xl border border-slate-700 bg-slate-950 text-lg flex items-center justify-center hover:scale-105 transition">📚</button>
-            <button type="button" data-avatar="🌸" class="avatar-opt w-10 h-10 rounded-xl border border-slate-700 bg-slate-950 text-lg flex items-center justify-center hover:scale-105 transition">🌸</button>
-            <button type="button" data-avatar="👑" class="avatar-opt w-10 h-10 rounded-xl border border-slate-700 bg-slate-950 text-lg flex items-center justify-center hover:scale-105 transition">👑</button>
-            <button type="button" data-avatar="🔥" class="avatar-opt w-10 h-10 rounded-xl border border-slate-700 bg-slate-950 text-lg flex items-center justify-center hover:scale-105 transition">🔥</button>
-            <button type="button" data-avatar="🦊" class="avatar-opt w-10 h-10 rounded-xl border border-slate-700 bg-slate-950 text-lg flex items-center justify-center hover:scale-105 transition">🦊</button>
+        <div class="space-y-1">
+          <label for="input-modal-pin" class="block text-xs font-semibold text-slate-300">Senha ou PIN (mín. 4 caracteres)</label>
+          <input id="input-modal-pin" type="password" maxlength="32" placeholder="Usada para entrar na sua conta depois" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2 text-sm text-slate-100 focus:outline-none focus:border-sky-500" />
+        </div>
+
+        <div id="avatar-picker-section" class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="block text-xs font-semibold text-slate-300">Escolha seu emoji exclusivo</span>
+            <span id="avatar-taken-note" class="text-[10px] text-slate-400">Verificando disponíveis...</span>
           </div>
+          <div id="avatar-picker" class="grid grid-cols-5 gap-2"></div>
         </div>
       </div>
 
       <div class="flex items-center justify-between gap-2 pt-2">
-        <button id="btn-skip-profile" type="button" class="text-xs text-slate-400 hover:text-slate-200 font-medium">
-          Agora não
-        </button>
+        <div class="flex items-center gap-2">
+          <button id="btn-logout-profile" type="button" class="hidden text-xs text-rose-400 hover:text-rose-300 font-bold">
+            Sair da conta
+          </button>
+          <button id="btn-skip-profile" type="button" class="text-xs text-slate-400 hover:text-slate-200 font-medium">
+            Agora não
+          </button>
+        </div>
         <button id="btn-save-profile" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-xs transition">
-          Salvar Usuário
+          Criar Conta
         </button>
       </div>
     </div>
@@ -1878,6 +1978,7 @@ III - conceder liberdade provisória, com ou sem fiança.`;
       playerId: '',
       playerName: 'Você (Sobrevivente)',
       playerAvatar: '⚖️',
+      playerPinHash: '',
       profileCreated: false,
       roomCode: 'GLOBAL',
       streak: 0,
@@ -1897,6 +1998,8 @@ III - conceder liberdade provisória, com ou sem fiança.`;
       globalRanking: null,
       rankingLoading: false,
       supabaseLastError: '',
+      legislativeUpdates: [],
+      lastSeenUpdateId: 0,
 
       // Setup config
       quizFormat: 'ce',
@@ -1933,6 +2036,7 @@ III - conceder liberdade provisória, com ou sem fiança.`;
           state.playerId = typeof parsed.playerId === 'string' && parsed.playerId.trim() ? parsed.playerId.trim() : '';
           state.playerName = typeof parsed.playerName === 'string' && parsed.playerName.trim() ? parsed.playerName.trim() : 'Você (Sobrevivente)';
           state.playerAvatar = typeof parsed.playerAvatar === 'string' && parsed.playerAvatar.trim() ? parsed.playerAvatar.trim() : '⚖️';
+          state.playerPinHash = typeof parsed.playerPinHash === 'string' ? parsed.playerPinHash : '';
           state.profileCreated = Boolean(parsed.profileCreated) || (state.playerName !== 'Você (Sobrevivente)');
           state.roomCode = typeof parsed.roomCode === 'string' && parsed.roomCode.trim() ? sanitizeRoomCode(parsed.roomCode) : 'GLOBAL';
           if (typeof parsed.supabaseUrl === 'string' && parsed.supabaseUrl.trim()) state.supabaseUrl = parsed.supabaseUrl.trim();
@@ -1953,6 +2057,7 @@ III - conceder liberdade provisória, com ou sem fiança.`;
           state.soundEnabled = parsed.soundEnabled !== false;
           state.fontSize = Number.isFinite(parsed.fontSize) ? Math.max(14, Math.min(28, parsed.fontSize)) : 16;
           state.fontBold = Boolean(parsed.fontBold);
+          state.lastSeenUpdateId = Number.isFinite(parsed.lastSeenUpdateId) ? parsed.lastSeenUpdateId : 0;
         }
       } catch (e) {}
       if (!state.playerId) {
@@ -1976,6 +2081,7 @@ III - conceder liberdade provisória, com ou sem fiança.`;
           playerId: state.playerId,
           playerName: state.playerName,
           playerAvatar: state.playerAvatar,
+          playerPinHash: state.playerPinHash,
           profileCreated: state.profileCreated,
           roomCode: state.roomCode,
           supabaseUrl: state.supabaseUrl,
@@ -1991,7 +2097,8 @@ III - conceder liberdade provisória, com ou sem fiança.`;
           aiModel: state.aiModel,
           soundEnabled: state.soundEnabled,
           fontSize: state.fontSize,
-          fontBold: state.fontBold
+          fontBold: state.fontBold,
+          lastSeenUpdateId: state.lastSeenUpdateId
         }));
       } catch (e) {}
     }
@@ -2594,6 +2701,56 @@ III - conceder liberdade provisória, com ou sem fiança.`;
       return { totalQuestions, passThreshold };
     }
 
+    const MAX_LINES_PER_STEP = 20;
+
+    function estimateParagraphLines(text) {
+      const t = (text || '').trim();
+      if (!t) return 0;
+      return Math.max(1, Math.ceil(t.length / 72));
+    }
+
+    function estimateBlockLines(blockText) {
+      const norm = normalizeBrazilianLawText(blockText);
+      const pars = norm.split(/\n+/).map(p => p.trim()).filter(Boolean);
+      return pars.reduce((sum, p) => sum + estimateParagraphLines(p), 0);
+    }
+
+    // Divide um artigo grande (>20 linhas) apenas entre parágrafos/incisos inteiros,
+    // sem nunca cortar uma frase, parágrafo ou inciso ao meio (e mantendo subtítulos colados ao parágrafo seguinte)
+    function splitLargeArticleCleanly(normArticle) {
+      const rawPars = normArticle.split(/\n+/).map(p => p.trim()).filter(Boolean);
+      // Agrupa subtítulo com o parágrafo seguinte para não ficar órfão no fim da página
+      const atomicUnits = [];
+      for (let i = 0; i < rawPars.length; i++) {
+        if (isLegalSubtitleLine(rawPars[i]) && i + 1 < rawPars.length) {
+          atomicUnits.push(`${rawPars[i]}\n${rawPars[i + 1]}`);
+          i += 1;
+        } else {
+          atomicUnits.push(rawPars[i]);
+        }
+      }
+
+      const chunks = [];
+      let current = [];
+      let currentLines = 0;
+
+      for (const unit of atomicUnits) {
+        const uLines = unit.split('\n').reduce((s, l) => s + estimateParagraphLines(l), 0);
+        // Se já tem conteúdo na página e somar este parágrafo/inciso passa de 20 linhas, abre novo degrau
+        if (current.length > 0 && currentLines + uLines > MAX_LINES_PER_STEP) {
+          chunks.push(current.join('\n'));
+          current = [unit];
+          currentLines = uLines;
+        } else {
+          // Mesmo que um único parágrafo/inciso passe de 20 linhas, mantém inteiro na mesma página sem cortar!
+          current.push(unit);
+          currentLines += uLines;
+        }
+      }
+      if (current.length > 0) chunks.push(current.join('\n'));
+      return chunks;
+    }
+
     function buildPages(rawText, maxArticles, targetSteps) {
       const allBlocks = splitLawBlocks(rawText);
       if (!allBlocks.length) {
@@ -2601,37 +2758,69 @@ III - conceder liberdade provisória, com ou sem fiança.`;
       }
 
       const limit = Math.max(4, Math.min(40, parseInt(maxArticles, 10) || 10));
-      const steps = Math.max(4, Math.min(10, parseInt(targetSteps, 10) || 6));
-      const active = allBlocks.slice(0, limit);
+      const minSteps = Math.max(4, Math.min(10, parseInt(targetSteps, 10) || 6));
+      const active = allBlocks.slice(0, limit).map(b => normalizeBrazilianLawText(b));
       const activeText = active.join('\n\n');
 
-      // If we have at least as many blocks as steps, distribute blocks evenly across exact `steps` pages
-      if (active.length >= steps) {
-        const pages = [];
-        const base = Math.floor(active.length / steps);
-        const rem = active.length % steps;
-        let cursor = 0;
-        for (let i = 0; i < steps; i++) {
-          const size = base + (i < rem ? 1 : 0);
-          pages.push(active.slice(cursor, cursor + size).join('\n\n'));
-          cursor += size;
+      // Regra 1: Paginação respeitando o limite de 20 linhas/degrau:
+      // - Artigos > 20 linhas nunca dividem página com outro artigo e são quebrados apenas entre parágrafos/incisos inteiros.
+      // - Artigos curtos (<= 20 linhas) são agrupados sem ultrapassar 20 linhas e tentando respeitar o mínimo de degraus escolhido.
+      const totalEstLines = active.reduce((s, a) => s + estimateBlockLines(a), 0);
+      const softTargetLines = Math.min(
+        MAX_LINES_PER_STEP,
+        Math.max(4, Math.ceil(totalEstLines / minSteps))
+      );
+
+      const pages = [];
+      let bufArts = [];
+      let bufLines = 0;
+
+      const flushBuf = () => {
+        if (bufArts.length) {
+          pages.push(bufArts.join('\n\n'));
+          bufArts = [];
+          bufLines = 0;
         }
-        return { totalBlocks: allBlocks.length, activeBlocks: active.length, activeText, pages };
+      };
+
+      for (const art of active) {
+        const aLines = estimateBlockLines(art);
+        if (aLines > MAX_LINES_PER_STEP) {
+          // Artigo grande: fecha página anterior e coloca sozinho (em 1 ou mais degraus limpos <= 20 linhas)
+          flushBuf();
+          const splitChunks = splitLargeArticleCleanly(art);
+          splitChunks.forEach(c => pages.push(c));
+        } else {
+          // Artigo curto/médio (<= 20 linhas): só junta com o anterior se couber em <= 20 linhas E dentro do ritmo de degraus
+          if (bufArts.length > 0 && (bufLines + aLines > MAX_LINES_PER_STEP || bufLines + aLines > softTargetLines)) {
+            flushBuf();
+          }
+          bufArts.push(art);
+          bufLines += aLines;
+        }
+      }
+      flushBuf();
+
+      // Se ficou com menos degraus que minSteps mas há parágrafos divisíveis em páginas grandes, expande suavemente sem cortar frases
+      while (pages.length < minSteps) {
+        let bestIdx = -1;
+        let bestPars = 1;
+        for (let i = 0; i < pages.length; i++) {
+          const pars = pages[i].split(/\n+/).filter(Boolean);
+          if (pars.length > bestPars) {
+            bestPars = pars.length;
+            bestIdx = i;
+          }
+        }
+        if (bestIdx === -1) break;
+        const pars = pages[bestIdx].split(/\n+/).filter(Boolean);
+        let mid = Math.ceil(pars.length / 2);
+        // Evita deixar subtítulo órfão no fim da primeira metade
+        if (mid > 1 && isLegalSubtitleLine(pars[mid - 1])) mid -= 1;
+        if (mid <= 0 || mid >= pars.length) break;
+        pages.splice(bestIdx, 1, pars.slice(0, mid).join('\n'), pars.slice(mid).join('\n'));
       }
 
-      // If text has fewer articles than targetSteps, split paragraphs/lines to reach targetSteps when possible
-      const lines = normalizeBrazilianLawText(activeText).split(/\n+/).map(l => l.trim()).filter(Boolean);
-      const sourceUnits = lines.length >= steps ? lines : active;
-      const finalSteps = Math.min(steps, sourceUnits.length);
-      const pages = [];
-      const base = Math.floor(sourceUnits.length / finalSteps);
-      const rem = sourceUnits.length % finalSteps;
-      let cursor = 0;
-      for (let i = 0; i < finalSteps; i++) {
-        const size = base + (i < rem ? 1 : 0);
-        pages.push(sourceUnits.slice(cursor, cursor + size).join('\n'));
-        cursor += size;
-      }
       return { totalBlocks: allBlocks.length, activeBlocks: active.length, activeText, pages };
     }
 
@@ -3149,6 +3338,9 @@ ${rawText}`;
         if (lbErr || !lbRows || !lbRows.length) return { found: false };
 
         const prof = lbRows[0];
+        if (prof.player_name) state.playerName = prof.player_name;
+        if (prof.avatar) state.playerAvatar = prof.avatar;
+        if (prof.pin_hash) state.playerPinHash = prof.pin_hash;
         state.xp = Number(prof.xp) || 0;
         state.streak = Number(prof.streak) || 0;
         state.status = prof.status === 'ferido' ? 'ferido' : 'saudavel';
@@ -3202,6 +3394,8 @@ ${rawText}`;
       const payload = {
         player_id: state.playerId,
         player_name: state.playerName,
+        avatar: state.profileCreated ? (state.playerAvatar || '⚖️') : null,
+        pin_hash: state.playerPinHash || null,
         room_code: state.roomCode || 'GLOBAL',
         xp: state.xp,
         streak: state.streak,
@@ -3352,7 +3546,7 @@ ${rawText}`;
         await syncPlayerToSupabase();
         let query = sb
           .from('leaderboard')
-          .select('player_id,player_name,room_code,xp,streak,medals_count,medals_list,status')
+          .select('player_id,player_name,avatar,room_code,xp,streak,medals_count,medals_list,status')
           .order('xp', { ascending: false })
           .order('medals_count', { ascending: false })
           .order('streak', { ascending: false })
@@ -3368,6 +3562,7 @@ ${rawText}`;
         state.globalRanking = Array.isArray(data) ? data.map(r => ({
           id: r.player_id,
           name: r.player_name || 'Sobrevivente',
+          avatar: r.avatar || '⚖️',
           isMe: r.player_id === state.playerId,
           isBot: false,
           status: r.status === 'ferido' ? 'ferido' : 'saudavel',
@@ -3385,6 +3580,109 @@ ${rawText}`;
         state.rankingLoading = false;
         renderRanking();
       }
+    }
+
+    async function fetchLegislativeUpdates(showFeedback = false) {
+      const sb = getSupabaseClient();
+      if (!sb) return;
+      try {
+        const { data, error } = await sb
+          .from('legislative_updates')
+          .select('id,law_code,article_num,article_label,old_body,new_body,detected_at')
+          .order('detected_at', { ascending: false })
+          .limit(60);
+        if (error) return;
+        state.legislativeUpdates = Array.isArray(data) ? data : [];
+        updateLegislativeAlertUI(showFeedback);
+        if (state.view === 'updates') renderLegislativeUpdates();
+        if (showFeedback) showToast('Atualizações legislativas verificadas!', 'success');
+      } catch (e) {}
+    }
+
+    function updateLegislativeAlertUI(notifyToast = false) {
+      const list = state.legislativeUpdates || [];
+      const unread = list.filter(u => Number(u.id) > (state.lastSeenUpdateId || 0));
+      const badge = $('tab-updates-badge');
+      const banner = $('legislative-alert-banner');
+      const bannerTxt = $('legislative-alert-text');
+
+      if (unread.length > 0) {
+        if (badge) {
+          badge.textContent = String(unread.length);
+          badge.classList.remove('hidden');
+        }
+        const codes = [...new Set(unread.map(u => u.law_code))].slice(0, 4).join(', ');
+        if (banner && bannerTxt) {
+          bannerTxt.textContent = `Alerta Legislativo: ${unread.length} ${unread.length === 1 ? 'alteração detectada' : 'alterações detectadas'} no Planalto (${codes})!`;
+          banner.classList.remove('hidden');
+        }
+        if (notifyToast) {
+          showToast(`Alerta Legislativo: ${unread.length} nova(s) alteração(ões) em ${codes}!`, 'warn');
+        }
+      } else {
+        if (badge) badge.classList.add('hidden');
+        if (banner) banner.classList.add('hidden');
+      }
+    }
+
+    function renderLegislativeUpdates() {
+      const filterSel = $('filter-updates-law');
+      const prevVal = filterSel ? filterSel.value : 'ALL';
+      if (filterSel) {
+        const codes = [...new Set([
+          ...CLASSIC_CODES.map(c => c.code),
+          ...(state.legislativeUpdates || []).map(u => u.law_code)
+        ])];
+        filterSel.innerHTML = '<option value="ALL">Todos os diplomas</option>' +
+          codes.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        filterSel.value = codes.includes(prevVal) ? prevVal : 'ALL';
+      }
+
+      const selectedLaw = filterSel ? filterSel.value : 'ALL';
+      const rows = (state.legislativeUpdates || []).filter(u =>
+        selectedLaw === 'ALL' || u.law_code === selectedLaw
+      );
+
+      const tbody = $('updates-tbody');
+      if (!tbody) return;
+
+      if (!rows.length) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="3" class="py-10 px-4 text-center text-xs text-slate-400">
+              Nenhuma alteração legislativa registrada ainda para este filtro. Assim que o robô diário <strong>sync-planalto</strong> detectar mudança de redação no Planalto, o comparativo <strong>Antes × Depois</strong> aparecerá automaticamente aqui.
+            </td>
+          </tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(u => {
+        const isUnread = Number(u.id) > (state.lastSeenUpdateId || 0);
+        const dt = u.detected_at ? new Date(u.detected_at).toLocaleDateString('pt-BR') : '—';
+        const oldHtml = u.old_body
+          ? escapeHtml(normalizeBrazilianLawText(u.old_body)).replace(/\n/g, '<br>')
+          : '<em class="text-slate-400">Artigo recém-incluído (sem redação anterior registrada)</em>';
+        const newHtml = escapeHtml(normalizeBrazilianLawText(u.new_body || '')).replace(/\n/g, '<br>');
+
+        return `
+          <tr class="${isUnread ? 'bg-rose-500/10' : ''}">
+            <td class="py-3.5 px-3 whitespace-nowrap">
+              <div class="space-y-1">
+                <span class="inline-block px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 text-xs font-mono font-bold text-sky-400">${escapeHtml(u.law_code)}</span>
+                <p class="font-bold text-slate-100">${escapeHtml(u.article_label || ('Art. ' + u.article_num))}</p>
+                <p class="text-[10px] font-mono text-slate-400">${escapeHtml(dt)}</p>
+                ${isUnread ? '<span class="inline-block text-[9px] px-1.5 py-0.5 rounded bg-rose-500 text-white font-bold uppercase">Novo</span>' : ''}
+              </div>
+            </td>
+            <td class="py-3.5 px-3">
+              <div class="p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-xs leading-relaxed text-justify">${oldHtml}</div>
+            </td>
+            <td class="py-3.5 px-3">
+              <div class="p-3 rounded-lg bg-sky-500/15 border border-sky-500/35 text-xs leading-relaxed text-justify">${newHtml}</div>
+            </td>
+          </tr>`;
+      }).join('');
+      if (window.lucide) lucide.createIcons();
     }
 
     function renderRanking() {
@@ -3462,6 +3760,7 @@ ${rawText}`;
             <td class="py-3 px-3 font-mono font-bold text-slate-200">${medalIcon}</td>
             <td class="py-3 px-3">
               <div class="flex items-center gap-2">
+                <span class="text-base leading-none">${escapeHtml(r.avatar || (r.isMe ? state.playerAvatar : '🤖'))}</span>
                 <span class="font-bold ${r.isMe ? 'text-emerald-300' : 'text-slate-200'}">${escapeHtml(r.name)}</span>
                 ${tagHtml}
               </div>
@@ -3589,13 +3888,17 @@ ${rawText}`;
 
     function switchView(viewName) {
       state.view = viewName;
-      if (viewName !== 'stage1') stopBridgeAnim();
+      if (viewName !== 'stage1') {
+        stopBridgeAnim();
+        const ft = $('floating-timer-badge');
+        if (ft) ft.classList.add('hidden');
+      }
 
-      ['setup', 'medals', 'ranking', 'stage1', 'death', 'stage2', 'result'].forEach(v => {
+      ['setup', 'medals', 'ranking', 'updates', 'stage1', 'death', 'stage2', 'result'].forEach(v => {
         $(`view-${v}`).classList.toggle('hidden', v !== viewName);
       });
 
-      const inHub = ['setup', 'medals', 'ranking'].includes(viewName);
+      const inHub = ['setup', 'medals', 'ranking', 'updates'].includes(viewName);
       $('hub-tabs-bar').classList.toggle('hidden', !inHub);
 
       if (inHub) {
@@ -3604,10 +3907,15 @@ ${rawText}`;
         $('tab-jogar').className = viewName === 'setup' ? activeTab : idleTab;
         $('tab-medalhas').className = viewName === 'medals' ? activeTab : idleTab;
         $('tab-ranking').className = viewName === 'ranking' ? activeTab : idleTab;
+        $('tab-atualizacoes').className = viewName === 'updates' ? activeTab : idleTab;
         if (viewName === 'medals') renderMedalsWall();
         if (viewName === 'ranking') {
           renderRanking();
           if (isSupabaseConfigured()) fetchGlobalRanking(false);
+        }
+        if (viewName === 'updates') {
+          renderLegislativeUpdates();
+          if (isSupabaseConfigured()) fetchLegislativeUpdates(false);
         }
       }
 
@@ -3630,8 +3938,23 @@ ${rawText}`;
       }
     }
 
+    function syncFloatingTimer() {
+      const badge = $('floating-timer-badge');
+      const txt = $('floating-timer-text');
+      if (!badge || !txt) return;
+      if (state.view !== 'stage1' || bridgeAnim.isFalling || state.remainingSeconds <= 0 || state.remainingSeconds > 15) {
+        badge.classList.add('hidden');
+        return;
+      }
+      const timerCard = $('timer-card');
+      const cardHiddenByScroll = timerCard ? (timerCard.getBoundingClientRect().bottom < 64) : false;
+      txt.textContent = formatMMSS(state.remainingSeconds);
+      badge.classList.toggle('hidden', !cardHiddenByScroll);
+    }
+
     function updateTimerVisuals() {
       $('timer-display').textContent = formatMMSS(state.remainingSeconds);
+      syncFloatingTimer();
       const pct = state.totalSeconds > 0 ? Math.max(0, (state.remainingSeconds / state.totalSeconds) * 100) : 0;
       const bar = $('timer-bar');
       const card = $('timer-card');
@@ -4200,6 +4523,18 @@ ${rawText}`;
       $('tab-jogar').addEventListener('click', () => switchView('setup'));
       $('tab-medalhas').addEventListener('click', () => switchView('medals'));
       $('tab-ranking').addEventListener('click', () => switchView('ranking'));
+      $('tab-atualizacoes').addEventListener('click', () => switchView('updates'));
+      $('btn-open-updates-from-banner').addEventListener('click', () => switchView('updates'));
+      $('filter-updates-law').addEventListener('change', renderLegislativeUpdates);
+      $('btn-refresh-updates').addEventListener('click', () => fetchLegislativeUpdates(true));
+      $('btn-mark-updates-read').addEventListener('click', () => {
+        const maxId = (state.legislativeUpdates || []).reduce((m, u) => Math.max(m, Number(u.id) || 0), state.lastSeenUpdateId || 0);
+        state.lastSeenUpdateId = maxId;
+        saveStorage();
+        updateLegislativeAlertUI(false);
+        renderLegislativeUpdates();
+        showToast('Alterações legislativas marcadas como lidas.', 'info');
+      });
 
       // Resize canvas on window resize & auto-shrink header on mobile scroll
       const headerEl = $('main-header');
@@ -4224,7 +4559,10 @@ ${rawText}`;
         }
       };
 
-      window.addEventListener('scroll', syncMobileHeader, { passive: true });
+      window.addEventListener('scroll', () => {
+        syncMobileHeader();
+        syncFloatingTimer();
+      }, { passive: true });
       window.addEventListener('resize', () => {
         if (state.view === 'stage1') resizeBridgeCanvas();
         syncMobileHeader();
@@ -4574,81 +4912,243 @@ ${rawText}`;
         showToast('Supabase desconectado. Voltando ao modo local.', 'info');
       });
 
-      // Modal: Create / Edit Username
+      // Modal: Cadastro (Criar Conta) & Login (Entrar) com Nome e Emoji Únicos
+      const AVATAR_POOL = ['⚖️','🛡️','📚','🌸','👑','🔥','🦊','🦉','🦁','🦋','🌙','⭐','🎯','💎','🐉','🧭','🍀','🐝','🦄','🎭'];
+      let authMode = 'register'; // 'register' | 'login'
       let selectedAvatar = state.playerAvatar || '⚖️';
-      const syncAvatarPicker = () => {
-        document.querySelectorAll('.avatar-opt').forEach(btn => {
-          btn.classList.toggle('font-ctrl-active', btn.dataset.avatar === selectedAvatar);
+      let takenAvatarsSet = new Set();
+
+      async function hashSecret(secret) {
+        const str = String(secret || '');
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('pls_v1:' + str));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+        // Simple fallback hash if WebCrypto unavailable
+        let h = 2166136261;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return 'fb_' + (h >>> 0).toString(16);
+      }
+
+      function renderAvatarGrid() {
+        const picker = $('avatar-picker');
+        if (!picker) return;
+        picker.innerHTML = AVATAR_POOL.map(em => {
+          const isTaken = takenAvatarsSet.has(em) && !(state.profileCreated && state.playerAvatar === em);
+          const isSel = em === selectedAvatar && !isTaken;
+          const cls = isTaken
+            ? 'avatar-opt h-10 rounded-lg border border-slate-700 bg-slate-900 opacity-35 cursor-not-allowed text-lg flex items-center justify-center relative'
+            : `avatar-opt h-10 rounded-lg border border-slate-700 bg-slate-950 text-lg flex items-center justify-center hover:scale-105 transition ${isSel ? 'font-ctrl-active' : ''}`;
+          return `<button type="button" data-avatar="${em}" ${isTaken ? 'disabled title="Emoji já em uso por outro jogador"' : ''} class="${cls}">${em}${isTaken ? '<span class="absolute -bottom-1 text-[8px] font-bold">✕</span>' : ''}</button>`;
+        }).join('');
+
+        picker.querySelectorAll('.avatar-opt:not([disabled])').forEach(btn => {
+          btn.addEventListener('click', () => {
+            selectedAvatar = btn.dataset.avatar;
+            renderAvatarGrid();
+          });
         });
-      };
+      }
+
+      async function refreshTakenAvatars() {
+        takenAvatarsSet = new Set();
+        const note = $('avatar-taken-note');
+        const sb = getSupabaseClient();
+        if (!sb) {
+          if (note) note.textContent = '20 opções exclusivas';
+          renderAvatarGrid();
+          return;
+        }
+        try {
+          const { data } = await sb.from('leaderboard').select('player_id,avatar');
+          if (Array.isArray(data)) {
+            data.forEach(row => {
+              if (row.avatar && row.player_id !== state.playerId) {
+                takenAvatarsSet.add(row.avatar);
+              }
+            });
+          }
+          // Auto-select first free emoji if current selection is taken
+          if (takenAvatarsSet.has(selectedAvatar)) {
+            const firstFree = AVATAR_POOL.find(em => !takenAvatarsSet.has(em));
+            if (firstFree) selectedAvatar = firstFree;
+          }
+          if (note) note.textContent = `${AVATAR_POOL.length - takenAvatarsSet.size} disponíveis`;
+        } catch (e) {
+          if (note) note.textContent = '20 opções exclusivas';
+        }
+        renderAvatarGrid();
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        const isReg = mode === 'register';
+        $('auth-tab-register').className = isReg
+          ? 'px-3 py-2 rounded-lg border text-xs font-bold transition font-ctrl-active'
+          : 'px-3 py-2 rounded-lg border border-slate-700 bg-slate-950 text-xs font-bold text-slate-300 transition';
+        $('auth-tab-login').className = !isReg
+          ? 'px-3 py-2 rounded-lg border text-xs font-bold transition font-ctrl-active'
+          : 'px-3 py-2 rounded-lg border border-slate-700 bg-slate-950 text-xs font-bold text-slate-300 transition';
+        $('avatar-picker-section').classList.toggle('hidden', !isReg);
+        $('btn-save-profile').textContent = isReg ? 'Criar Conta' : 'Entrar na Conta';
+        $('auth-mode-desc').innerHTML = isReg
+          ? 'Cadastre um <strong>nome de usuário único</strong>, uma <strong>senha/PIN</strong> e escolha um <strong>emoji exclusivo</strong> (nenhum outro jogador poderá repetir o seu nome ou emoji).'
+          : 'Digite o <strong>nome de usuário</strong> e a <strong>senha/PIN</strong> que você cadastrou para recuperar seu XP, streak, medalhas e artigos lidos.';
+      }
 
       const openProfileModal = () => {
         selectedAvatar = state.playerAvatar || '⚖️';
         $('input-modal-username').value = state.profileCreated ? state.playerName : '';
-        syncAvatarPicker();
+        $('input-modal-pin').value = '';
+        $('btn-logout-profile').classList.toggle('hidden', !state.profileCreated);
+        setAuthMode(state.profileCreated ? 'login' : 'register');
         $('modal-profile').classList.remove('hidden');
+        refreshTakenAvatars();
         setTimeout(() => $('input-modal-username').focus(), 40);
       };
 
       const saveProfileFromModal = async () => {
         const val = $('input-modal-username').value.trim();
+        const pin = $('input-modal-pin').value.trim();
         if (val.length < 2) {
           showToast('Digite um nome de usuário com pelo menos 2 caracteres.', 'warn');
           return;
         }
-        const newId = usernameToPlayerId(val);
-        const switchedUser = newId !== state.playerId;
-        state.playerId = newId;
-        state.playerName = val;
-        state.playerAvatar = selectedAvatar;
-        state.profileCreated = true;
-        $('modal-profile').classList.add('hidden');
+        if (pin.length < 4) {
+          showToast('Digite uma senha/PIN com pelo menos 4 caracteres.', 'warn');
+          return;
+        }
 
-        if (isSupabaseConfigured()) {
-          if (switchedUser) {
-            state.xp = 0;
-            state.streak = 0;
-            state.status = 'saudavel';
-            state.medals = [];
-            state.lawProgress = {};
+        const newId = usernameToPlayerId(val);
+        const pinHash = await hashSecret(pin);
+        const sb = getSupabaseClient();
+        const btn = $('btn-save-profile');
+        btn.disabled = true;
+
+        try {
+          if (sb) {
+            const { data: existingRows, error: checkErr } = await sb
+              .from('leaderboard')
+              .select('player_id,player_name,avatar,pin_hash')
+              .eq('player_id', newId)
+              .limit(1);
+            if (checkErr) throw new Error(checkErr.message || 'Erro ao consultar conta');
+            const existing = existingRows && existingRows[0];
+
+            if (authMode === 'register') {
+              if (existing) {
+                showToast('Este nome de usuário já está em uso! Escolha outro ou clique em "Já tenho conta (Entrar)".', 'warn');
+                return;
+              }
+              // Verify emoji uniqueness right before insert
+              const { data: avRows } = await sb
+                .from('leaderboard')
+                .select('player_id')
+                .eq('avatar', selectedAvatar)
+                .limit(1);
+              if (avRows && avRows.length > 0) {
+                showToast(`O emoji ${selectedAvatar} acabou de ser escolhido por outro jogador. Escolha outro!`, 'warn');
+                await refreshTakenAvatars();
+                return;
+              }
+
+              state.playerId = newId;
+              state.playerName = val;
+              state.playerAvatar = selectedAvatar;
+              state.playerPinHash = pinHash;
+              state.profileCreated = true;
+              await syncPlayerToSupabase();
+              saveStorage();
+              renderHUD();
+              updateSetupMeta();
+              if (state.view === 'medals') renderMedalsWall();
+              if (state.view === 'ranking') fetchGlobalRanking(false);
+              $('modal-profile').classList.add('hidden');
+              showToast(`Conta ${selectedAvatar} ${val} criada com sucesso!`, 'success');
+            } else {
+              // Login mode
+              if (!existing) {
+                showToast('Usuário não encontrado. Verifique o nome ou clique em "Criar Conta".', 'warn');
+                return;
+              }
+              if (existing.pin_hash && existing.pin_hash !== pinHash) {
+                showToast('Senha/PIN incorreta para este usuário.', 'error');
+                return;
+              }
+              state.playerId = existing.player_id;
+              state.playerName = existing.player_name || val;
+              state.playerAvatar = existing.avatar || '⚖️';
+              state.playerPinHash = existing.pin_hash || pinHash;
+              state.profileCreated = true;
+              state.xp = 0;
+              state.streak = 0;
+              state.status = 'saudavel';
+              state.medals = [];
+              state.lawProgress = {};
+
+              await loadUserProgressFromSupabase(existing.player_id);
+              // If legacy account had no pin_hash yet, bind this pin_hash now
+              if (!existing.pin_hash) {
+                await syncPlayerToSupabase().catch(() => {});
+              }
+              saveStorage();
+              renderHUD();
+              updateSetupMeta();
+              if (state.view === 'medals') renderMedalsWall();
+              if (state.view === 'ranking') fetchGlobalRanking(false);
+              $('modal-profile').classList.add('hidden');
+              showToast(`Bem-vindo(a) de volta, ${state.playerAvatar} ${state.playerName}! Progresso carregado.`, 'success');
+            }
+          } else {
+            // Local-only fallback if Supabase disconnected
+            state.playerId = newId;
+            state.playerName = val;
+            state.playerAvatar = selectedAvatar;
+            state.playerPinHash = pinHash;
+            state.profileCreated = true;
+            saveStorage();
+            renderHUD();
+            updateSetupMeta();
+            $('modal-profile').classList.add('hidden');
+            showToast(`Perfil ${selectedAvatar} ${val} salvo localmente.`, 'success');
           }
-          const res = await loadUserProgressFromSupabase(newId);
-          if (!res.found) {
-            await syncPlayerToSupabase().catch(() => {});
-          }
-          saveStorage();
-          renderHUD();
-          updateSetupMeta();
-          if (state.view === 'medals') renderMedalsWall();
-          if (state.view === 'ranking') fetchGlobalRanking(false);
-          showToast(
-            res.found
-              ? `Progresso de ${selectedAvatar} ${val} recuperado da nuvem!`
-              : `Usuário ${selectedAvatar} ${val} criado e salvo na nuvem!`,
-            'success'
-          );
-        } else {
-          saveStorage();
-          renderHUD();
-          updateSetupMeta();
-          if (state.view === 'medals') renderMedalsWall();
-          if (state.view === 'ranking') renderRanking();
-          showToast(`Bem-vindo(a), ${selectedAvatar} ${val}!`, 'success');
+        } catch (err) {
+          showToast(`Erro na conta: ${err && err.message ? err.message : 'tente novamente'}.`, 'error');
+        } finally {
+          btn.disabled = false;
         }
       };
 
-      document.querySelectorAll('.avatar-opt').forEach(btn => {
-        btn.addEventListener('click', () => {
-          selectedAvatar = btn.dataset.avatar;
-          syncAvatarPicker();
-        });
+      $('auth-tab-register').addEventListener('click', () => setAuthMode('register'));
+      $('auth-tab-login').addEventListener('click', () => setAuthMode('login'));
+      $('btn-logout-profile').addEventListener('click', () => {
+        state.playerId = 'surv_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+        state.playerName = 'Você (Sobrevivente)';
+        state.playerAvatar = '⚖️';
+        state.playerPinHash = '';
+        state.profileCreated = false;
+        state.xp = 0;
+        state.streak = 0;
+        state.status = 'saudavel';
+        state.medals = [];
+        state.lawProgress = {};
+        state.history = [];
+        saveStorage();
+        renderHUD();
+        renderHistory();
+        updateSetupMeta();
+        $('modal-profile').classList.add('hidden');
+        showToast('Você saiu da conta. Entre ou crie outra quando quiser.', 'info');
       });
 
       $('btn-open-profile').addEventListener('click', openProfileModal);
       $('close-modal-profile').addEventListener('click', () => $('modal-profile').classList.add('hidden'));
       $('btn-skip-profile').addEventListener('click', () => $('modal-profile').classList.add('hidden'));
       $('btn-save-profile').addEventListener('click', saveProfileFromModal);
-      $('input-modal-username').addEventListener('keydown', (e) => {
+      $('input-modal-pin').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') saveProfileFromModal();
       });
 
@@ -4742,6 +5242,7 @@ ${rawText}`;
           }).catch(() => {});
         }
         fetchGlobalRanking(false);
+        fetchLegislativeUpdates(true);
       }
       if (window.lucide) lucide.createIcons();
     }
