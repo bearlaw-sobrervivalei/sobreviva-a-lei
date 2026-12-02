@@ -639,7 +639,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <label for="select-law-catalog" class="block text-[11px] font-semibold uppercase tracking-wider text-sky-400 flex items-center gap-1">
                   <i data-lucide="library" class="w-3.5 h-3.5"></i>
-                  <span id="law-catalog-count-label">Banco de Leis (9 Diplomas • Planalto)</span>
+                  <span id="law-catalog-count-label">Banco de Leis e Súmulas (11 Fontes)</span>
                 </label>
                 <button id="btn-open-add-law" type="button" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 flex items-center gap-1 transition">
                   <i data-lucide="plus" class="w-3 h-3"></i>
@@ -656,6 +656,8 @@
                 <option value="CDC">CDC — Código de Defesa do Consumidor (119 arts.)</option>
                 <option value="LEP">LEP — Lei de Execução Penal (204 arts.)</option>
                 <option value="LLC">LLC — Lei de Licitações 14.133/21 (194 arts.)</option>
+                <option value="SUM-STF">SUM-STF — Súmulas do STF (736 súmulas)</option>
+                <option value="SUM-STJ">SUM-STJ — Súmulas do STJ (676 súmulas)</option>
                 <option value="__custom__">+ Outro diploma personalizado...</option>
               </select>
             </div>
@@ -1955,7 +1957,9 @@ III - conceder liberdade provisória, com ou sem fiança.`;
       { code: 'CE', aliases: ['CODIGO ELEITORAL', 'CÓDIGO ELEITORAL'], full: 'Código Eleitoral (Lei 4.737/1965)', totalArticles: 383, url: 'https://www.planalto.gov.br/ccivil_03/leis/l4737compilado.htm' },
       { code: 'CDC', aliases: ['CODIGO DE DEFESA DO CONSUMIDOR', 'CÓDIGO DE DEFESA DO CONSUMIDOR'], full: 'Código de Defesa do Consumidor (Lei 8.078/1990)', totalArticles: 119, url: 'https://www.planalto.gov.br/ccivil_03/leis/l8078compilado.htm' },
       { code: 'LEP', aliases: ['LEI DE EXECUCAO PENAL', 'LEI DE EXECUÇÃO PENAL'], full: 'Lei de Execução Penal (Lei 7.210/1984)', totalArticles: 204, url: 'https://www.planalto.gov.br/ccivil_03/leis/l7210.htm' },
-      { code: 'LLC', aliases: ['LEI DE LICITACOES', 'LEI DE LICITAÇÕES', 'LEI 14.133', 'NLLC'], full: 'Lei de Licitações e Contratos (Lei 14.133/2021)', totalArticles: 194, url: 'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm' }
+      { code: 'LLC', aliases: ['LEI DE LICITACOES', 'LEI DE LICITAÇÕES', 'LEI 14.133', 'NLLC'], full: 'Lei de Licitações e Contratos (Lei 14.133/2021)', totalArticles: 194, url: 'https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm' },
+      { code: 'SUM-STF', isSumula: true, sourceLabel: 'Portal STF ↗', aliases: ['STF', 'SUMULAS STF', 'SÚMULAS STF', 'SUMULAS DO STF', 'SÚMULAS DO STF'], full: 'Súmulas do STF (Não Vinculantes)', totalArticles: 736, url: 'https://jurisprudencia.stf.jus.br/pages/search?classeNumeroIncidente=n%C3%A3o%20vinculante&base=sumulas&pesquisa_inteiro_teor=false&sinonimo=true&plural=true&radicais=false&buscaExata=true&page=1&pageSize=10&sort=date&sortBy=desc&isAdvanced=true' },
+      { code: 'SUM-STJ', isSumula: true, sourceLabel: 'PDF Oficial STJ ↗', aliases: ['STJ', 'SUMULAS STJ', 'SÚMULAS STJ', 'SUMULAS DO STJ', 'SÚMULAS DO STJ'], full: 'Súmulas do STJ (Portal Oficial)', totalArticles: 676, url: 'https://scon.stj.jus.br/docs_internet/jurisprudencia/tematica/download/SU/RamosDoDireito/SumulasSTJ_Ramos.pdf' }
     ];
 
     // Training bots clearly labeled as [Bot de Treino] for live leaderboard progression
@@ -2624,10 +2628,16 @@ III - conceder liberdade provisória, com ou sem fiança.`;
     function splitLawBlocks(rawText) {
       const cleaned = (rawText || '').trim();
       if (!cleaned) return [];
+      const hasSumula = /(?:^|\n)\s*S[úu]mula(?:\s+Vinculante)?(?:\s+n[º°o.]?)?\s*\d+/i.test(cleaned);
       const hasArt = /(?:^|\n)\s*Art\.\s*\d+/i.test(cleaned);
-      let blocks = hasArt
-        ? cleaned.split(/(?=(?:^|\n)\s*Art\.\s*\d+)/i).map(b => b.trim()).filter(Boolean)
-        : cleaned.split(/\n\s*\n+/).map(b => b.trim()).filter(Boolean);
+      let blocks;
+      if (hasSumula && !hasArt) {
+        blocks = cleaned.split(/(?=(?:^|\n)\s*S[úu]mula(?:\s+Vinculante)?(?:\s+n[º°o.]?)?\s*\d+)/i).map(b => b.trim()).filter(Boolean);
+      } else if (hasArt) {
+        blocks = cleaned.split(/(?=(?:^|\n)\s*Art\.\s*\d+)/i).map(b => b.trim()).filter(Boolean);
+      } else {
+        blocks = cleaned.split(/\n\s*\n+/).map(b => b.trim()).filter(Boolean);
+      }
       if (blocks.length === 1 && blocks[0].includes('\n')) {
         blocks = blocks[0].split(/\n+/).map(b => b.trim()).filter(Boolean);
       }
@@ -2644,7 +2654,7 @@ III - conceder liberdade provisória, com ou sem fiança.`;
 
     function extractArticleNumbers(rawText) {
       const found = new Set();
-      const re = /(?:^|\n)\s*Art\.?\s*(\d+(?:\.\d{3})*)(?:\s*[º°o])?(?:-[A-Za-z])?/gi;
+      const re = /(?:^|\n)\s*(?:Art\.?|S[úu]mula(?:\s+Vinculante)?(?:\s+n[º°o.]?)?)\s*(\d+(?:\.\d{3})*)(?:\s*[º°o])?(?:-[A-Za-z]+)?/gi;
       let m;
       while ((m = re.exec(rawText || '')) !== null) {
         const num = parseInt(m[1].replace(/\./g, ''), 10);
@@ -2890,7 +2900,7 @@ III - conceder liberdade provisória, com ou sem fiança.`;
         else if (/^[a-z]\)\s+/i.test(p)) cls = 'law-alinea';
 
         let safe = escapeHtml(p);
-        safe = safe.replace(/(Art\.?\s*\d+(?:\.\d{3})*[º°o]?|§\s*\d+[º°o]?|Parágrafo único\.?|Pena\s*[-–—])/gi, '<span class="law-highlight-art">$1</span>');
+        safe = safe.replace(/(S[úu]mula(?:\s+Vinculante)?(?:\s+n[º°o.]?)?\s*\d+(?:\s*[-–/]\s*(?:STF|STJ))?|Art\.?\s*\d+(?:\.\d{3})*[º°o]?|§\s*\d+[º°o]?|Parágrafo único\.?|Pena\s*[-–—])/gi, '<span class="law-highlight-art">$1</span>');
         // Destaca prazos e frações (ex.: "de um sexto a um terço", "1/3", "de 1/3 (um terço) até a metade", "metade", "dobro")
         safe = safe.replace(
           /(\bde\s+(?:um|dois|três|quatro|cinco|1\/\d+|2\/\d+)\s*(?:\([^)]+\)\s*)?(?:sexto|terço|terços|quarto|quartos|quinto|quintos|oitavo|décimo|metade)?\s+(?:a|até\s+a|à)\s+(?:um\s+terço|dois\s+terços|um\s+quarto|metade|dobro|triplo|\d+\/\d+(?:\s*\([^)]+\))?)\b|\b\d+\/\d+(?:\s*\([^)]+\))?\b|\b(?:um\s+sexto|um\s+terço|dois\s+terços|um\s+quarto|três\s+quartos|metade|em\s+dobro|dobro|triplo)\b|\b\d+\s*(?:\([^)]+\)\s*)?(?:horas?|dias?|meses?|anos?)\b|\bimediatamente\b)/gi,
@@ -3048,8 +3058,8 @@ III - conceder liberdade provisória, com ou sem fiança.`;
         : 'Múltipla Escolha com 4 alternativas (options com 4 strings e correctIndex de 0 a 3)';
 
       const prompt = `Você é um examinador rigoroso de concursos jurídicos brasileiros.
-Com base EXCLUSIVAMENTE no trecho de lei abaixo, crie exatamente ${needed} questões inéditas no formato ${fmtDesc}.
-Foque em prazos, exceções, competências e detalhes literais da norma.
+Com base EXCLUSIVAMENTE no trecho de lei ou súmulas (STF/STJ) abaixo, crie exatamente ${needed} questões inéditas no formato ${fmtDesc}.
+Foque em prazos, exceções, competências, entendimentos consolidados e detalhes literais da norma ou súmula.
 Responda APENAS com um JSON válido (sem markdown, sem crases) no formato de array com ${needed} objetos:
 [
   {
@@ -3841,6 +3851,7 @@ ${rawText}`;
         totalInput.readOnly = true;
         totalInput.classList.add('opacity-75');
         planaltoA.href = classic.url;
+        planaltoA.textContent = classic.sourceLabel || (classic.isSumula ? 'Buscador Dizer o Direito ↗' : 'Planalto Compilado ↗');
         planaltoA.classList.remove('hidden');
         if (catSel && catSel.value !== classic.code) catSel.value = classic.code;
       } else {
@@ -3860,7 +3871,7 @@ ${rawText}`;
       $('setup-diploma-bar').style.width = `${prog.pct}%`;
       $('setup-detected-arts').textContent = detected.length
         ? `Detectados: ${formatArticleRanges(detected)} (${newCount} ${newCount === 1 ? 'novo' : 'novos'})`
-        : 'Nenhum "Art. X" detectado no texto';
+        : 'Nenhum "Art. X" ou "Súmula X" detectado no texto';
 
       // Atualiza indicador do último artigo estudado neste diploma
       const savedEntry = state.lawProgress[prog.key];
@@ -5194,8 +5205,8 @@ ${rawText}`;
           showToast('Informe o nome completo da lei.', 'warn');
           return;
         }
-        if (!/^https?:\/\/(?:www\.)?planalto\.gov\.br\//i.test(url)) {
-          showToast('Use um link oficial do site planalto.gov.br.', 'warn');
+        if (!/^https?:\/\/(?:[a-z0-9-]+\.)*(?:planalto\.gov\.br|buscadordizerodireito\.com\.br|stf\.jus\.br|stj\.jus\.br)\//i.test(url)) {
+          showToast('Use um link oficial do planalto.gov.br ou buscadordizerodireito.com.br.', 'warn');
           return;
         }
 
