@@ -142,7 +142,7 @@
 
     /* Keep white text on solid colored primary/danger buttons and fall cinematic overlay */
     #btn-start-stage1, #btn-next-page, #btn-next-question, #btn-new-session,
-    #btn-save-api-key, #btn-save-supabase, #btn-save-profile, #btn-retry-stage1, #btn-confirm-ok {
+    #btn-save-api-key, #btn-save-supabase, #btn-save-profile, #btn-save-add-law, #btn-retry-stage1, #btn-confirm-ok {
       background: linear-gradient(135deg, var(--rose-500), var(--lilac-600)) !important;
       color: #ffffff !important;
       border-color: transparent !important;
@@ -206,7 +206,7 @@
     input[type="range"] { accent-color: var(--rose-600) !important; }
 
     /* Modal backdrops remain softly dimmed */
-    #modal-profile, #modal-ai, #modal-supabase, #modal-rules, #modal-confirm {
+    #modal-add-law, #modal-profile, #modal-ai, #modal-supabase, #modal-rules, #modal-confirm {
       background: rgba(44, 29, 56, 0.55) !important;
     }
 
@@ -244,6 +244,19 @@
     }
     .law-text p.law-alinea {
       padding-left: 2.25rem;
+    }
+    .law-text p.law-subtitle {
+      font-weight: 800 !important;
+      color: var(--lilac-600) !important;
+      margin-top: 1.15rem;
+      margin-bottom: 0.35rem;
+      text-align: left !important;
+      letter-spacing: 0.01em;
+    }
+    .law-text p.law-pena {
+      padding-left: 1rem;
+      border-left: 3px solid var(--rose-500);
+      font-style: italic;
     }
     .law-highlight-art {
       color: var(--lilac-600);
@@ -581,12 +594,18 @@
 
           <!-- Law / Code Control (Base Planalto Compilado) -->
           <div class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 space-y-3">
-            <!-- Banco de Leis (9 Diplomas Planalto) -->
+            <!-- Banco de Leis (Planalto Compilado) -->
             <div class="space-y-1">
-              <label for="select-law-catalog" class="block text-[11px] font-semibold uppercase tracking-wider text-sky-400 flex items-center gap-1">
-                <i data-lucide="library" class="w-3.5 h-3.5"></i>
-                Banco de Leis Cadastradas (9 Diplomas • Planalto Compilado)
-              </label>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="select-law-catalog" class="block text-[11px] font-semibold uppercase tracking-wider text-sky-400 flex items-center gap-1">
+                  <i data-lucide="library" class="w-3.5 h-3.5"></i>
+                  <span id="law-catalog-count-label">Banco de Leis (9 Diplomas • Planalto)</span>
+                </label>
+                <button id="btn-open-add-law" type="button" class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 flex items-center gap-1 transition">
+                  <i data-lucide="plus" class="w-3 h-3"></i>
+                  Incluir Lei
+                </button>
+              </div>
               <select id="select-law-catalog" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-100 focus:outline-none focus:border-sky-500">
                 <option value="CPP" selected>CPP — Código de Processo Penal (811 arts.)</option>
                 <option value="CF/88">CF/88 — Constituição Federal (250 arts.)</option>
@@ -647,8 +666,19 @@
               </p>
             </div>
 
+            <!-- Último Artigo Estudado + Continuar de Onde Parou -->
+            <div class="pt-2 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+              <span id="setup-last-article-text" class="text-slate-300 font-semibold flex items-center gap-1.5">
+                <i data-lucide="bookmark-check" class="w-3.5 h-3.5 text-amber-400"></i>
+                Último estudado em CPP: nenhum ainda
+              </span>
+              <button id="btn-continue-next-arts" type="button" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-bold text-[10px] transition">
+                Continuar do Art. 1 →
+              </button>
+            </div>
+
             <!-- Carregar Artigos Atualizados do Supabase (Sincronização Diária Planalto) -->
-            <div class="pt-2.5 border-t border-slate-800/80 space-y-2">
+            <div class="pt-2 border-t border-slate-800/80 space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <span class="font-bold text-slate-200 flex items-center gap-1.5">
                   <i data-lucide="refresh-cw" class="w-3 h-3 text-sky-400"></i>
@@ -1204,6 +1234,54 @@
 
   </main>
 
+  <!-- ==================== MODAL: INCLUIR NOVA LEI (PLANALTO) ==================== -->
+  <div id="modal-add-law" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
+          <i data-lucide="book-plus" class="w-5 h-5 text-sky-400"></i>
+          Incluir Nova Lei no Banco
+        </h3>
+        <button id="close-modal-add-law" type="button" class="text-slate-400 hover:text-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Cadastre qualquer lei compilada do <strong>Planalto</strong>. Ela entrará no banco de todos os jogadores, terá medalha própria e será verificada automaticamente todo dia pelo robô <code>sync-planalto</code>!
+      </p>
+
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label for="input-new-law-code" class="block text-xs font-semibold text-slate-300">Sigla</label>
+            <input id="input-new-law-code" type="text" maxlength="18" placeholder="Ex.: ECA, CTB, CLT" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono font-bold uppercase text-slate-100 focus:outline-none focus:border-sky-500" />
+          </div>
+          <div class="space-y-1">
+            <label for="input-new-law-total" class="block text-xs font-semibold text-slate-300">Total de Artigos</label>
+            <input id="input-new-law-total" type="number" min="1" max="5000" placeholder="Ex.: 267" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono font-bold text-slate-100 focus:outline-none focus:border-sky-500" />
+          </div>
+        </div>
+        <div class="space-y-1">
+          <label for="input-new-law-full" class="block text-xs font-semibold text-slate-300">Nome Completo da Lei</label>
+          <input id="input-new-law-full" type="text" maxlength="90" placeholder="Ex.: Estatuto da Criança e do Adolescente (Lei 8.069/90)" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-slate-100 focus:outline-none focus:border-sky-500" />
+        </div>
+        <div class="space-y-1">
+          <label for="input-new-law-url" class="block text-xs font-semibold text-slate-300">Link Oficial no Planalto (Compilado)</label>
+          <input id="input-new-law-url" type="url" placeholder="https://www.planalto.gov.br/ccivil_03/leis/l8069.htm" class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono text-slate-100 focus:outline-none focus:border-sky-500" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btn-cancel-add-law" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold transition">
+          Cancelar
+        </button>
+        <button id="btn-save-add-law" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-xs transition">
+          Salvar Lei no Banco
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: CRIAR / EDITAR NOME DE USUÁRIO ==================== -->
   <div id="modal-profile" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-md w-full p-6 space-y-4">
@@ -1217,7 +1295,7 @@
         </button>
       </div>
       <p class="text-xs text-slate-300 leading-relaxed">
-        Escolha como você quer aparecer no <strong>Mural de Medalhas</strong>, nas <strong>Salas de Amigos</strong> e no <strong>Ranking</strong>.
+        Crie ou digite seu <strong>nome de usuário</strong> para salvar e recuperar toda a sua progressão (artigos lidos, streak, XP e medalhas) na nuvem pelo Supabase em qualquer celular ou computador.
       </p>
 
       <div class="space-y-3">
@@ -2542,7 +2620,7 @@ III - conceder liberdade provisória, com ou sem fiança.`;
       }
 
       // If text has fewer articles than targetSteps, split paragraphs/lines to reach targetSteps when possible
-      const lines = activeText.split(/\n+/).map(l => l.trim()).filter(Boolean);
+      const lines = normalizeBrazilianLawText(activeText).split(/\n+/).map(l => l.trim()).filter(Boolean);
       const sourceUnits = lines.length >= steps ? lines : active;
       const finalSteps = Math.min(steps, sourceUnits.length);
       const pages = [];
@@ -2565,20 +2643,47 @@ III - conceder liberdade provisória, com ou sem fiança.`;
         .replace(/"/g, '&quot;');
     }
 
+    function isLegalSubtitleLine(line) {
+      const t = (line || '').trim();
+      if (!t || t.length < 4 || t.length > 72) return false;
+      if (/^(?:Art\.|§|Parágrafo|[IVXLCDM]+\s*[-–—]|[a-z]\)|Pena\s*[-–—]|\()/i.test(t)) return false;
+      if (/[.;:!?]$/.test(t)) return false;
+      return /^[A-ZÁÉÍÓÚÂÊÔÃÕÇ]/.test(t);
+    }
+
     function normalizeBrazilianLawText(raw) {
       if (!raw) return '';
-      let txt = String(raw)
+      const rawLines = String(raw)
         .replace(/\r\n/g, '\n')
-        .replace(/[ \t]+/g, ' ')
-        // Unwrap stray line breaks inside a sentence (keeping breaks before structural markers)
-        .replace(/\n(?!\s*(?:Art\.?\s*\d|§\s*\d|Parágrafo\s+único|[IVXLCDM]+\s*[-–—]|[a-z]\)))/gi, ' ')
-        .replace(/[ \t]+/g, ' ')
-        // Ensure clean line breaks before §, Parágrafo único, Incisos and Alíneas
+        .split('\n')
+        .map(l => l.replace(/[ \t]+/g, ' ').trim())
+        .filter(Boolean);
+
+      const rebuilt = [];
+      for (const line of rawLines) {
+        const startsStruct = /^(?:Art\.?\s*\d|§\s*\d|Parágrafo\s+único|[IVXLCDM]{1,6}\s*[-–—]|[a-z]\)\s+|Pena\s*[-–—])/i.test(line);
+        const isSub = isLegalSubtitleLine(line);
+        const prev = rebuilt.length ? rebuilt[rebuilt.length - 1] : '';
+        const prevIsSub = isLegalSubtitleLine(prev);
+
+        if (!rebuilt.length || startsStruct || isSub || prevIsSub || /[.;:!?]$/.test(prev)) {
+          rebuilt.push(line);
+        } else {
+          rebuilt[rebuilt.length - 1] = `${prev} ${line}`;
+        }
+      }
+
+      let txt = rebuilt.join('\n')
+        // Garante que "Pena -" venha sempre na linha seguinte ao caput
+        .replace(/\s+(?=Pena\s*[-–—])/g, '\n')
+        // Garante que §, Parágrafo único, incisos e alíneas fiquem em linha própria
         .replace(/\s+(?=§\s*\d+[º°o]?\b)/g, '\n')
         .replace(/\s+(?=Parágrafo\s+único\b)/gi, '\n')
         .replace(/\s+(?=(?:[IVXLCDM]{1,6})\s*[-–—]\s+)/g, '\n')
         .replace(/\s+(?=[a-z]\)\s+)/g, '\n')
-        .replace(/\s+(?=Art\.?\s*\d+(?:\.\d{3})*)/gi, '\n\n')
+        // Separa subtítulo colado após ponto final antes de § ou Art. (ex.: "... um terço. Homicídio qualificado\n§ 2º")
+        .replace(/([.)])\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-Za-zÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç\s,-]{3,55})(?=\n(?:§|Art\.|Parágrafo)|$)/g, '$1\n$2')
+        .replace(/\n(?=Art\.\s*\d+(?:\.\d{3})*)/g, '\n\n')
         .replace(/\n{3,}/g, '\n\n')
         .trim();
       return txt;
@@ -2589,13 +2694,19 @@ III - conceder liberdade provisória, com ou sem fiança.`;
       const paragraphs = normalized.split(/\n+/).map(p => p.trim()).filter(Boolean);
       return paragraphs.map(p => {
         let cls = '';
-        if (/^(?:§\s*\d|Parágrafo\s+único)/i.test(p)) cls = 'law-par';
+        if (isLegalSubtitleLine(p)) cls = 'law-subtitle';
+        else if (/^Pena\s*[-–—]/i.test(p)) cls = 'law-pena';
+        else if (/^(?:§\s*\d|Parágrafo\s+único)/i.test(p)) cls = 'law-par';
         else if (/^[IVXLCDM]{1,6}\s*[-–—]/i.test(p)) cls = 'law-inciso';
         else if (/^[a-z]\)\s+/i.test(p)) cls = 'law-alinea';
 
         let safe = escapeHtml(p);
-        safe = safe.replace(/(Art\.?\s*\d+(?:\.\d{3})*[º°o]?|§\s*\d+[º°o]?|Parágrafo único\.?)/gi, '<span class="law-highlight-art">$1</span>');
-        safe = safe.replace(/(\b\d+\s*(?:\([^)]+\)\s*)?(?:horas?|dias?|meses?|anos?)\b|\bimediatamente\b)/gi, '<span class="law-highlight-prazo">$1</span>');
+        safe = safe.replace(/(Art\.?\s*\d+(?:\.\d{3})*[º°o]?|§\s*\d+[º°o]?|Parágrafo único\.?|Pena\s*[-–—])/gi, '<span class="law-highlight-art">$1</span>');
+        // Destaca prazos e frações (ex.: "de um sexto a um terço", "1/3", "de 1/3 (um terço) até a metade", "metade", "dobro")
+        safe = safe.replace(
+          /(\bde\s+(?:um|dois|três|quatro|cinco|1\/\d+|2\/\d+)\s*(?:\([^)]+\)\s*)?(?:sexto|terço|terços|quarto|quartos|quinto|quintos|oitavo|décimo|metade)?\s+(?:a|até\s+a|à)\s+(?:um\s+terço|dois\s+terços|um\s+quarto|metade|dobro|triplo|\d+\/\d+(?:\s*\([^)]+\))?)\b|\b\d+\/\d+(?:\s*\([^)]+\))?\b|\b(?:um\s+sexto|um\s+terço|dois\s+terços|um\s+quarto|três\s+quartos|metade|em\s+dobro|dobro|triplo)\b|\b\d+\s*(?:\([^)]+\)\s*)?(?:horas?|dias?|meses?|anos?)\b|\bimediatamente\b)/gi,
+          '<span class="law-highlight-prazo">$1</span>'
+        );
         return `<p class="${cls}">${safe}</p>`;
       }).join('');
     }
@@ -2988,6 +3099,103 @@ ${rawText}`;
       return _sbClient;
     }
 
+    function usernameToPlayerId(name) {
+      const slug = String(name || '')
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '_')
+        .replace(/^_+|_+$/g, '')
+        .slice(0, 28);
+      return slug ? `u_${slug}` : state.playerId;
+    }
+
+    async function syncArticleProgressToSupabase(lawCode) {
+      const sb = getSupabaseClient();
+      if (!sb || !state.playerId) return false;
+      const classic = findClassicCode(lawCode);
+      if (!classic) return false; // legal_codes FK holds the 9 official codes
+      const entry = state.lawProgress[classic.code.toUpperCase()];
+      if (!entry) return false;
+      try {
+        await syncPlayerToSupabase();
+        const readList = Array.isArray(entry.readArticles) ? entry.readArticles : [];
+        const { error } = await sb
+          .from('user_article_progress')
+          .upsert({
+            player_id: state.playerId,
+            law_code: classic.code,
+            read_articles: readList,
+            completed: readList.length >= classic.totalArticles,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'player_id,law_code' });
+        if (error) return false;
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    async function loadUserProgressFromSupabase(playerId) {
+      const sb = getSupabaseClient();
+      if (!sb || !playerId) return { found: false };
+      try {
+        const { data: lbRows, error: lbErr } = await sb
+          .from('leaderboard')
+          .select('*')
+          .eq('player_id', playerId)
+          .limit(1);
+        if (lbErr || !lbRows || !lbRows.length) return { found: false };
+
+        const prof = lbRows[0];
+        state.xp = Number(prof.xp) || 0;
+        state.streak = Number(prof.streak) || 0;
+        state.status = prof.status === 'ferido' ? 'ferido' : 'saudavel';
+        if (prof.room_code) state.roomCode = sanitizeRoomCode(prof.room_code);
+
+        // Restore medals from leaderboard if present
+        if (Array.isArray(prof.medals_list)) {
+          const existingCodes = new Set(state.medals.map(m => m.code.toUpperCase()));
+          prof.medals_list.forEach(code => {
+            const c = String(code || '').trim();
+            if (c && !existingCodes.has(c.toUpperCase())) {
+              state.medals.push({ code: c, title: `Conquistador de ${c}`, date: 'Sincronizado', bestScore: 10, count: 1 });
+            }
+          });
+        }
+
+        // Restore per-diploma read articles from user_article_progress
+        const { data: progRows } = await sb
+          .from('user_article_progress')
+          .select('law_code,read_articles,completed')
+          .eq('player_id', playerId);
+
+        if (Array.isArray(progRows)) {
+          progRows.forEach(row => {
+            const classic = findClassicCode(row.law_code);
+            if (!classic) return;
+            const key = classic.code.toUpperCase();
+            const nums = Array.isArray(row.read_articles)
+              ? row.read_articles.map(Number).filter(n => Number.isFinite(n) && n > 0)
+              : [];
+            const prev = state.lawProgress[key]?.readArticles || [];
+            const merged = Array.from(new Set([...prev, ...nums])).sort((a, b) => a - b);
+            state.lawProgress[key] = {
+              code: classic.code,
+              totalArticles: classic.totalArticles,
+              readArticles: merged,
+              lastArticle: merged.length ? merged[merged.length - 1] : null,
+              url: classic.url
+            };
+          });
+        }
+        return { found: true };
+      } catch (e) {
+        return { found: false };
+      }
+    }
+
     async function syncPlayerToSupabase() {
       const sb = getSupabaseClient();
       if (!sb) return false;
@@ -3010,6 +3218,50 @@ ${rawText}`;
     }
 
     const planaltoSyncCache = {};
+
+    function renderLawCatalogDropdown(selectedCode) {
+      const sel = $('select-law-catalog');
+      const lbl = $('law-catalog-count-label');
+      if (!sel) return;
+      const cur = selectedCode || sel.value || 'CPP';
+      sel.innerHTML = CLASSIC_CODES.map(c =>
+        `<option value="${escapeHtml(c.code)}">${escapeHtml(c.code)} — ${escapeHtml(c.full)} (${c.totalArticles.toLocaleString('pt-BR')} arts.)</option>`
+      ).join('') + '<option value="__custom__">+ Outro diploma personalizado...</option>';
+      if (CLASSIC_CODES.some(c => c.code === cur)) sel.value = cur;
+      else sel.value = '__custom__';
+      if (lbl) lbl.textContent = `Banco de Leis (${CLASSIC_CODES.length} Diplomas • Planalto)`;
+    }
+
+    async function loadCatalogFromSupabase() {
+      const sb = getSupabaseClient();
+      if (!sb) return;
+      try {
+        const { data, error } = await sb
+          .from('legal_codes')
+          .select('code,full_name,total_articles,planalto_url')
+          .order('code', { ascending: true });
+        if (error || !Array.isArray(data)) return;
+        let changed = false;
+        data.forEach(row => {
+          const code = String(row.code || '').trim().toUpperCase();
+          if (!code) return;
+          if (!CLASSIC_CODES.some(c => c.code.toUpperCase() === code)) {
+            CLASSIC_CODES.push({
+              code,
+              aliases: [String(row.full_name || '').toUpperCase()],
+              full: row.full_name || code,
+              totalArticles: Number(row.total_articles) || 100,
+              url: row.planalto_url || ''
+            });
+            changed = true;
+          }
+        });
+        if (changed) {
+          renderLawCatalogDropdown($('input-law-name').value.trim());
+          if (state.view === 'medals') renderMedalsWall();
+        }
+      } catch (e) {}
+    }
 
     async function fetchPlanaltoSyncStatus(lawCode) {
       const badge = $('planalto-sync-badge');
@@ -3310,6 +3562,27 @@ ${rawText}`;
       $('setup-detected-arts').textContent = detected.length
         ? `Detectados: ${formatArticleRanges(detected)} (${newCount} ${newCount === 1 ? 'novo' : 'novos'})`
         : 'Nenhum "Art. X" detectado no texto';
+
+      // Atualiza indicador do último artigo estudado neste diploma
+      const savedEntry = state.lawProgress[prog.key];
+      const lastArt = savedEntry?.lastArticle || (prog.readArticles.length ? prog.readArticles[prog.readArticles.length - 1] : null);
+      const lastEl = $('setup-last-article-text');
+      const contBtn = $('btn-continue-next-arts');
+      if (lastArt) {
+        const nextArt = Math.min(prog.totalArticles, lastArt + 1);
+        lastEl.innerHTML = `<i data-lucide="bookmark-check" class="w-3.5 h-3.5 text-amber-400"></i> Último estudado em <strong>${escapeHtml(prog.code)}</strong>: <strong class="font-mono">Art. ${lastArt}</strong>`;
+        if (lastArt < prog.totalArticles) {
+          contBtn.textContent = `Continuar do Art. ${nextArt} →`;
+          contBtn.dataset.nextArt = String(nextArt);
+          contBtn.dataset.maxArt = String(prog.totalArticles);
+          contBtn.classList.remove('hidden');
+        } else {
+          contBtn.classList.add('hidden');
+        }
+      } else {
+        lastEl.innerHTML = `<i data-lucide="bookmark" class="w-3.5 h-3.5 text-slate-400"></i> Último estudado em <strong>${escapeHtml(prog.code)}</strong>: nenhum ainda`;
+        contBtn.classList.add('hidden');
+      }
       fetchPlanaltoSyncStatus(lawName);
       if (window.lucide) lucide.createIcons();
     }
@@ -3715,6 +3988,11 @@ ${rawText}`;
         }
       });
       entry.readArticles = Array.from(beforeSet).sort((a, b) => a - b);
+      if (roundArticles && roundArticles.length) {
+        entry.lastArticle = Math.max(...roundArticles);
+      } else if (entry.readArticles.length) {
+        entry.lastArticle = entry.readArticles[entry.readArticles.length - 1];
+      }
 
       const completed = entry.readArticles.length >= targetTotal;
       let earnedMedal = null;
@@ -3829,6 +4107,9 @@ ${rawText}`;
       renderHistory();
       if (isSupabaseConfigured()) {
         syncPlayerToSupabase().catch(() => {});
+        if (passed) {
+          syncArticleProgressToSupabase(state.currentLawName).catch(() => {});
+        }
       }
 
       // Medal banner & Diploma article progress box
@@ -4175,6 +4456,14 @@ ${rawText}`;
       $('btn-refresh-ranking').addEventListener('click', () => fetchGlobalRanking(true));
 
       $('btn-fetch-articles-db').addEventListener('click', loadArticlesFromSupabase);
+      $('btn-continue-next-arts').addEventListener('click', () => {
+        const nextArt = parseInt($('btn-continue-next-arts').dataset.nextArt, 10) || 1;
+        const maxArt = parseInt($('btn-continue-next-arts').dataset.maxArt, 10) || (nextArt + 9);
+        const span = Math.max(4, Math.min(40, state.maxArticles || 10));
+        $('input-art-from').value = nextArt;
+        $('input-art-to').value = Math.min(maxArt, nextArt + span - 1);
+        loadArticlesFromSupabase();
+      });
 
       $('btn-copy-edge-fn').addEventListener('click', () => {
         const code = $('supabase-edge-code').textContent;
@@ -4301,26 +4590,51 @@ ${rawText}`;
         setTimeout(() => $('input-modal-username').focus(), 40);
       };
 
-      const saveProfileFromModal = () => {
+      const saveProfileFromModal = async () => {
         const val = $('input-modal-username').value.trim();
         if (val.length < 2) {
           showToast('Digite um nome de usuário com pelo menos 2 caracteres.', 'warn');
           return;
         }
+        const newId = usernameToPlayerId(val);
+        const switchedUser = newId !== state.playerId;
+        state.playerId = newId;
         state.playerName = val;
         state.playerAvatar = selectedAvatar;
         state.profileCreated = true;
-        saveStorage();
-        renderHUD();
-        if (state.view === 'medals') renderMedalsWall();
-        if (state.view === 'ranking') {
-          if (isSupabaseConfigured()) fetchGlobalRanking(true);
-          else renderRanking();
-        } else if (isSupabaseConfigured()) {
-          syncPlayerToSupabase().catch(() => {});
-        }
         $('modal-profile').classList.add('hidden');
-        showToast(`Bem-vindo(a), ${selectedAvatar} ${val}!`, 'success');
+
+        if (isSupabaseConfigured()) {
+          if (switchedUser) {
+            state.xp = 0;
+            state.streak = 0;
+            state.status = 'saudavel';
+            state.medals = [];
+            state.lawProgress = {};
+          }
+          const res = await loadUserProgressFromSupabase(newId);
+          if (!res.found) {
+            await syncPlayerToSupabase().catch(() => {});
+          }
+          saveStorage();
+          renderHUD();
+          updateSetupMeta();
+          if (state.view === 'medals') renderMedalsWall();
+          if (state.view === 'ranking') fetchGlobalRanking(false);
+          showToast(
+            res.found
+              ? `Progresso de ${selectedAvatar} ${val} recuperado da nuvem!`
+              : `Usuário ${selectedAvatar} ${val} criado e salvo na nuvem!`,
+            'success'
+          );
+        } else {
+          saveStorage();
+          renderHUD();
+          updateSetupMeta();
+          if (state.view === 'medals') renderMedalsWall();
+          if (state.view === 'ranking') renderRanking();
+          showToast(`Bem-vindo(a), ${selectedAvatar} ${val}!`, 'success');
+        }
       };
 
       document.querySelectorAll('.avatar-opt').forEach(btn => {
@@ -4350,7 +4664,83 @@ ${rawText}`;
         if (typeof cb === 'function') cb();
       });
 
+      // Modal: Incluir Nova Lei no Banco (Planalto + Supabase)
+      $('btn-open-add-law').addEventListener('click', () => {
+        $('input-new-law-code').value = '';
+        $('input-new-law-total').value = '';
+        $('input-new-law-full').value = '';
+        $('input-new-law-url').value = '';
+        $('modal-add-law').classList.remove('hidden');
+        setTimeout(() => $('input-new-law-code').focus(), 40);
+      });
+      $('close-modal-add-law').addEventListener('click', () => $('modal-add-law').classList.add('hidden'));
+      $('btn-cancel-add-law').addEventListener('click', () => $('modal-add-law').classList.add('hidden'));
+
+      $('btn-save-add-law').addEventListener('click', async () => {
+        const code = $('input-new-law-code').value.trim().toUpperCase().replace(/[^A-Z0-9/.\- ]/g, '').slice(0, 18);
+        const total = parseInt($('input-new-law-total').value, 10);
+        const full = $('input-new-law-full').value.trim();
+        const url = $('input-new-law-url').value.trim();
+
+        if (!code || code.length < 2) {
+          showToast('Informe uma sigla válida (ex.: ECA, CTB, CLT).', 'warn');
+          return;
+        }
+        if (!Number.isFinite(total) || total < 1 || total > 5000) {
+          showToast('Informe o total de artigos (entre 1 e 5000).', 'warn');
+          return;
+        }
+        if (!full || full.length < 3) {
+          showToast('Informe o nome completo da lei.', 'warn');
+          return;
+        }
+        if (!/^https?:\/\/(?:www\.)?planalto\.gov\.br\//i.test(url)) {
+          showToast('Use um link oficial do site planalto.gov.br.', 'warn');
+          return;
+        }
+
+        const btn = $('btn-save-add-law');
+        btn.disabled = true;
+        try {
+          const sb = getSupabaseClient();
+          if (sb) {
+            const { error } = await sb.from('legal_codes').upsert({
+              code,
+              full_name: full,
+              total_articles: total,
+              planalto_url: url
+            }, { onConflict: 'code' });
+            if (error) throw new Error(error.message || 'Sem permissão para inserir em legal_codes');
+          }
+
+          const existingIdx = CLASSIC_CODES.findIndex(c => c.code.toUpperCase() === code);
+          const entry = { code, aliases: [full.toUpperCase()], full, totalArticles: total, url };
+          if (existingIdx >= 0) CLASSIC_CODES[existingIdx] = entry;
+          else CLASSIC_CODES.push(entry);
+
+          renderLawCatalogDropdown(code);
+          $('input-law-name').value = code;
+          updateSetupMeta();
+          $('modal-add-law').classList.add('hidden');
+          showToast(`Lei "${code}" salva no banco! O robô diário passará a atualizá-la automaticamente.`, 'success');
+        } catch (err) {
+          showToast(`Erro ao salvar lei: ${err && err.message ? err.message : 'verifique a política INSERT em legal_codes'}.`, 'error');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
       if (isSupabaseConfigured()) {
+        loadCatalogFromSupabase();
+        if (state.profileCreated) {
+          loadUserProgressFromSupabase(state.playerId).then(res => {
+            if (res && res.found) {
+              saveStorage();
+              renderHUD();
+              updateSetupMeta();
+            }
+          }).catch(() => {});
+        }
         fetchGlobalRanking(false);
       }
       if (window.lucide) lucide.createIcons();
