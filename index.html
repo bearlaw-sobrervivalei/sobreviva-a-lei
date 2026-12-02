@@ -48,20 +48,20 @@
   </script>
   <style>
     :root {
-      --bg-lavender: #f6f0fa;
-      --bg-blush: #f8edf1;
-      --surface-card: rgba(255, 255, 255, 0.90);
-      --surface-soft: #faf5fd;
-      --border-lilac: #decce9;
-      --border-rose: #e3bfc8;
-      --ink-plum: #2c1d38;
-      --ink-muted: #69547a;
-      --lilac-600: #7f5ea8;
-      --lilac-500: #9b7bc4;
-      --lilac-100: #efe5f8;
-      --rose-600: #a85567;
-      --rose-500: #c26d7f;
-      --rose-100: #f9e6ea;
+      --bg-lavender: #ebe0f5;
+      --bg-blush: #f3dfe6;
+      --surface-card: #ffffff;
+      --surface-soft: #f5eefb;
+      --border-lilac: #a789c7;
+      --border-rose: #c47689;
+      --ink-plum: #1a0f24;
+      --ink-muted: #3b284d;
+      --lilac-600: #4c2a7a;
+      --lilac-500: #6a449e;
+      --lilac-100: #e5d5f5;
+      --rose-600: #872940;
+      --rose-500: #a63d56;
+      --rose-100: #f5d6df;
       --reader-font-size: 16px;
       --reader-font-weight: 400;
     }
@@ -137,12 +137,16 @@
       color: var(--ink-muted) !important;
     }
     .text-slate-500, .text-slate-600 {
-      color: #846f96 !important;
+      color: #4a3561 !important;
+    }
+    ::placeholder {
+      color: #5c4673 !important;
+      opacity: 1;
     }
 
     /* Keep white text on solid colored primary/danger buttons and fall cinematic overlay */
     #btn-start-stage1, #btn-next-page, #btn-next-question, #btn-new-session,
-    #btn-save-api-key, #btn-save-supabase, #btn-save-profile, #btn-save-add-law, #btn-retry-stage1, #btn-confirm-ok {
+    #btn-save-api-key, #btn-save-supabase, #btn-save-profile, #btn-save-add-law, #btn-start-after-welcome, #btn-retry-stage1, #btn-confirm-ok {
       background: linear-gradient(135deg, var(--rose-500), var(--lilac-600)) !important;
       color: #ffffff !important;
       border-color: transparent !important;
@@ -166,10 +170,10 @@
       color: #3f2863 !important;
     }
     .text-amber-400, .text-amber-300, .text-amber-300\/90, .text-amber-200, .text-amber-200\/80, .text-amber-100\/80, .text-orange-400, .text-orange-300 {
-      color: #9e4a63 !important;
+      color: #7d2038 !important;
     }
     .text-rose-400, .text-rose-300, .text-rose-200 {
-      color: #a63a50 !important;
+      color: #851d36 !important;
     }
 
     .bg-emerald-500\/15, .bg-emerald-500\/20, .bg-emerald-500\/10, .bg-teal-500\/15 {
@@ -206,7 +210,7 @@
     input[type="range"] { accent-color: var(--rose-600) !important; }
 
     /* Modal backdrops remain softly dimmed */
-    #modal-add-law, #modal-profile, #modal-ai, #modal-supabase, #modal-rules, #modal-confirm {
+    #modal-welcome, #modal-add-law, #modal-profile, #modal-ai, #modal-supabase, #modal-rules, #modal-confirm {
       background: rgba(44, 29, 56, 0.55) !important;
     }
 
@@ -263,11 +267,19 @@
       font-weight: 800;
     }
     .law-highlight-prazo {
-      background: rgba(194, 109, 127, 0.18);
-      color: #8f3549;
+      background: rgba(194, 109, 127, 0.22);
+      color: #7d1e36;
       padding: 0.05rem 0.35rem;
       border-radius: 0.25rem;
-      font-weight: 700;
+      font-weight: 800;
+    }
+    .law-highlight-keyword {
+      background: rgba(106, 68, 158, 0.18);
+      color: #3f1d70;
+      border-bottom: 2px solid #872940;
+      padding: 0.02rem 0.28rem;
+      border-radius: 0.2rem;
+      font-weight: 800;
     }
 
     .screen-locked-bar {
@@ -369,9 +381,9 @@
     /* Chunky pixel-art arcade borders & hard offset shadows */
     .glass-card {
       border-radius: 4px !important;
-      border: 3px solid #6b4987 !important;
-      box-shadow: 6px 6px 0px #b98ac7, inset 0 0 0 2px #f6ecfc !important;
-      background: #fdf9ff !important;
+      border: 3px solid #482866 !important;
+      box-shadow: 6px 6px 0px #8e62a8, inset 0 0 0 2px #f2e6fa !important;
+      background: #ffffff !important;
     }
 
     header {
@@ -408,7 +420,8 @@
     /* Crisp arcade inputs & canvas frame */
     input, select, textarea {
       border-width: 2px !important;
-      border-color: #9b7bc4 !important;
+      border-color: #6a449e !important;
+      color: #1a0f24 !important;
     }
     #bridge-canvas {
       image-rendering: pixelated;
@@ -1070,6 +1083,9 @@
             <select id="filter-updates-law" class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-100 focus:outline-none">
               <option value="ALL">Todos os diplomas</option>
             </select>
+            <select id="filter-updates-year" class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs font-bold text-slate-100 focus:outline-none">
+              <option value="ALL">Todos os anos</option>
+            </select>
             <button id="btn-refresh-updates" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5 transition">
               <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
               Atualizar
@@ -1412,7 +1428,7 @@
       </div>
 
       <p id="auth-mode-desc" class="text-xs text-slate-300 leading-relaxed">
-        Cadastre um <strong>nome de usuário único</strong>, uma <strong>senha/PIN</strong> e escolha um <strong>emoji exclusivo</strong> (nenhum outro jogador poderá repetir o seu nome ou emoji).
+        Cadastre seu <strong>nome de usuário + emoji</strong> e uma <strong>senha/PIN</strong>. O emoji pode ser repetido por outros jogadores — apenas a <strong>combinação exata de nome + emoji</strong> é exclusiva.
       </p>
 
       <div class="space-y-3">
@@ -1428,8 +1444,8 @@
 
         <div id="avatar-picker-section" class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <span class="block text-xs font-semibold text-slate-300">Escolha seu emoji exclusivo</span>
-            <span id="avatar-taken-note" class="text-[10px] text-slate-400">Verificando disponíveis...</span>
+            <span class="block text-xs font-semibold text-slate-300">Escolha seu emoji</span>
+            <span id="avatar-taken-note" class="text-[10px] text-slate-400">Combinação nome + emoji é única</span>
           </div>
           <div id="avatar-picker" class="grid grid-cols-5 gap-2"></div>
         </div>
@@ -1729,6 +1745,50 @@ Deno.serve(async () => {
     </div>
   </div>
 
+  <!-- ==================== MODAL: BOAS-VINDAS (1º CADASTRO) ==================== -->
+  <div id="modal-welcome" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-100 flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-5 h-5 text-rose-400"></i>
+          <span id="welcome-title">Bem-vindo(a) ao Protocolo Lei Seca!</span>
+        </h3>
+        <button id="close-modal-welcome" type="button" class="text-slate-400 hover:text-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Sua conta foi criada e sua progressão já está salva na nuvem. Veja em 30 segundos como funciona o jogo:
+      </p>
+
+      <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800">
+          <p class="font-bold text-emerald-300 mb-0.5">1. Etapa 1 — Ponte do Precipício (Leitura)</p>
+          <p>Escolha uma lei (ou Súmulas do STF/STJ), carregue os artigos e defina o tempo. Cada página virada é um passo na ponte — se o cronômetro zerar antes do fim, a ponte cede!</p>
+        </div>
+        <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800">
+          <p class="font-bold text-sky-400 mb-0.5">2. Etapa 2 — Prova de Extração (Meta: 70%)</p>
+          <p>Ao atravessar a ponte, a tela trava e dispara questões diretas sobre o que você acabou de ler (10 até 10 artigos, +5 a cada 10 artigos extras). Atingindo <strong>70% de acerto</strong>, você sobrevive ao dia e registra os artigos lidos.</p>
+        </div>
+        <div class="p-3 rounded-lg bg-slate-950/70 border border-slate-800">
+          <p class="font-bold text-amber-300 mb-0.5">3. Regra dos 2 Dias (Ferimento) &amp; Medalhas</p>
+          <p>Falhar 1 dia deixa você <em>Ferido</em> (streak intacto, sem margem). Falhar 2 dias seguidos tira 1 dia do streak; passar no dia seguinte cicatriza. Ao ler <strong>100% de um diploma</strong>, você ganha a medalha de <strong>Conquistador</strong> no seu Mural!</p>
+        </div>
+        <div class="p-3 rounded-lg bg-sky-500/15 border border-sky-500/35">
+          <p class="font-bold text-sky-400 mb-0.5">4. Ranking, Atualizações &amp; Sua IA</p>
+          <p>Crie <strong>Salas Privadas</strong> com amigos no Ranking, acompanhe mudanças legislativas na aba <strong>Atualizações</strong>, ajuste a fonte em <strong>A-/A+/B</strong> e, se quiser questões inéditas nível banca, conecte sua própria IA no ícone de brilho (✨) no topo.</p>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button id="btn-start-after-welcome" type="button" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-white font-bold text-xs transition">
+          Começar a Jogar!
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL: RULES ==================== -->
   <div id="modal-rules" class="hidden fixed inset-0 z-40 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card rounded-2xl max-w-lg w-full p-6 space-y-4">
@@ -1744,7 +1804,13 @@ Deno.serve(async () => {
       <div class="space-y-3 text-xs sm:text-sm text-slate-300 leading-relaxed">
         <p><strong class="text-emerald-300">Etapa 1 — Ponte do Precipício:</strong> Cada página virada faz o personagem avançar um passo sobre a ponte estreita. Se o cronômetro zerar antes do fim, a ponte cede e o personagem cai no abismo (morte na sessão).</p>
         <p><strong class="text-sky-300">Etapa 2 — Prova de Extração:</strong> Ao cruzar a ponte, a tela trava e dispara questões diretas sobre o trecho estudado (10 até 10 artigos, aumentando +5 a cada 10 artigos extras). Você precisa de pelo menos <strong>70% de acerto</strong> para sobreviver ao dia.</p>
-        <p><strong class="text-amber-300">Regra dos 2 dias + Medalhas:</strong> Falhar no 1º dia deixa você <em>Ferido</em> (streak intacto, sem margem). Falhar 2 dias seguidos tira 1 dia do streak. Passar no dia seguinte cicatriza o ferimento. Concluir uma lei/código desbloqueia a medalha de <strong>Conquistador</strong> no seu mural e soma XP no Ranking!</p>
+        <p><strong class="text-amber-300">Regra dos 2 dias + Medalhas:</strong> Falhar no 1º dia deixa você <em>Ferido</em> (streak intacto, sem margem). Falhar 2 dias seguidos tira 1 dia do streak. Passar no dia seguinte cicatriza o ferimento. Concluir 100% dos artigos de uma lei/código desbloqueia a medalha de <strong>Conquistador</strong> no seu mural e soma XP no Ranking!</p>
+        <div class="rounded-lg bg-sky-500/15 border border-sky-500/35 p-3 space-y-1">
+          <p class="font-bold text-sky-400">Por que vincular sua IA (opcional)?</p>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Sem chave de IA, o app funciona normalmente com o <strong>Motor Local</strong>, que cria questões literais diretas do texto. Ao conectar a IA que você já possui (<strong>Gemini, ChatGPT/OpenAI, Groq ou OpenRouter</strong>, clicando no ícone de brilho no topo), a Prova de Extração passa a gerar <strong>questões inéditas no nível de banca de concurso</strong> — com pegadinhas mais inteligentes sobre exceções, prazos, competências e aplicação prática dos artigos da rodada. Sua chave fica salva apenas no seu navegador.
+          </p>
+        </div>
       </div>
       <div class="flex justify-end pt-2">
         <button id="btn-ok-rules" type="button" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 font-semibold text-xs border border-slate-700 transition">
@@ -2790,6 +2856,18 @@ III - conceder liberdade provisória, com ou sem fiança.`;
       const limit = Math.max(4, Math.min(40, parseInt(maxArticles, 10) || 10));
       const minSteps = Math.max(4, Math.min(10, parseInt(targetSteps, 10) || 6));
       const active = allBlocks.slice(0, limit).map(b => normalizeBrazilianLawText(b));
+      // Se o subtítulo do próximo artigo veio colado no fim do artigo anterior, move para o topo do artigo seguinte
+      for (let i = 0; i < active.length - 1; i++) {
+        const lines = active[i].split(/\n+/).map(l => l.trim()).filter(Boolean);
+        const moved = [];
+        while (lines.length > 1 && isLegalSubtitleLine(lines[lines.length - 1])) {
+          moved.unshift(lines.pop());
+        }
+        if (moved.length) {
+          active[i] = lines.join('\n');
+          active[i + 1] = `${moved.join('\n')}\n${active[i + 1]}`;
+        }
+      }
       const activeText = active.join('\n\n');
 
       // Regra 1: Paginação respeitando o limite de 20 linhas/degrau:
@@ -2851,6 +2929,19 @@ III - conceder liberdade provisória, com ou sem fiança.`;
         pages.splice(bestIdx, 1, pars.slice(0, mid).join('\n'), pars.slice(mid).join('\n'));
       }
 
+      // Garantia final: nunca deixar subtítulo órfão no fim de uma página — move sempre para o topo da página seguinte junto ao seu Art./§/inciso
+      for (let i = 0; i < pages.length - 1; i++) {
+        const pars = pages[i].split(/\n+/).map(p => p.trim()).filter(Boolean);
+        const moved = [];
+        while (pars.length > 1 && isLegalSubtitleLine(pars[pars.length - 1])) {
+          moved.unshift(pars.pop());
+        }
+        if (moved.length) {
+          pages[i] = pars.join('\n');
+          pages[i + 1] = `${moved.join('\n')}\n${pages[i + 1]}`;
+        }
+      }
+
       return { totalBlocks: allBlocks.length, activeBlocks: active.length, activeText, pages };
     }
 
@@ -2900,8 +2991,10 @@ III - conceder liberdade provisória, com ou sem fiança.`;
         .replace(/\s+(?=Parágrafo\s+único\b)/gi, '\n')
         .replace(/\s+(?=(?:[IVXLCDM]{1,6})\s*[-–—]\s+)/g, '\n')
         .replace(/\s+(?=[a-z]\)\s+)/g, '\n')
-        // Separa subtítulo colado após ponto final antes de § ou Art. (ex.: "... um terço. Homicídio qualificado\n§ 2º")
-        .replace(/([.)])\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-Za-zÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç\s,-]{3,55})(?=\n(?:§|Art\.|Parágrafo)|$)/g, '$1\n$2')
+        // Separa subtítulo após fechamento de nota legislativa (ex.: "(Incluído pela Lei nº ...) Feminicídio" ou "(Redação dada pela Lei ...) Aumento de pena")
+        .replace(/(\((?:Incluíd[oa]|Redação\s+dada|Acrescid[oa]|Alterad[oa]|Revogad[oa]|Vigência|Vide|Regulamento)[^)]*\))\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ](?!\s*[-–—])(?!(?:Art\.|§|Parágrafo|Pena\s*[-–—]|\()))/gi, '$1\n')
+        // Separa subtítulo colado após ponto final ou parêntese antes de §, Art. ou fim de bloco
+        .replace(/([.)])\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ][A-Za-zÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç\s,-]{3,65})(?=\n(?:§|Art\.|Parágrafo)|$)/g, '$1\n$2')
         .replace(/\n(?=Art\.\s*\d+(?:\.\d{3})*)/g, '\n\n')
         .replace(/\n{3,}/g, '\n\n')
         .trim();
@@ -2926,6 +3019,13 @@ III - conceder liberdade provisória, com ou sem fiança.`;
           /(\bde\s+(?:um|dois|três|quatro|cinco|1\/\d+|2\/\d+)\s*(?:\([^)]+\)\s*)?(?:sexto|terço|terços|quarto|quartos|quinto|quintos|oitavo|décimo|metade)?\s+(?:a|até\s+a|à)\s+(?:um\s+terço|dois\s+terços|um\s+quarto|metade|dobro|triplo|\d+\/\d+(?:\s*\([^)]+\))?)\b|\b\d+\/\d+(?:\s*\([^)]+\))?\b|\b(?:um\s+sexto|um\s+terço|dois\s+terços|um\s+quarto|três\s+quartos|metade|em\s+dobro|dobro|triplo)\b|\b\d+\s*(?:\([^)]+\)\s*)?(?:horas?|dias?|meses?|anos?)\b|\bimediatamente\b)/gi,
           '<span class="law-highlight-prazo">$1</span>'
         );
+        // Destaca palavras-chave de exceção/restrição: Sempre, Nunca, Não, Exceto, Ainda que, Salvo (nunca em subtítulos)
+        if (cls !== 'law-subtitle') {
+          safe = safe.replace(
+            /(?<![A-Za-zÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç])(ainda\s+que|sempre|nunca|não|exceto|salvo)(?![A-Za-zÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç])/gi,
+            '<span class="law-highlight-keyword">$1</span>'
+          );
+        }
         return `<p class="${cls}">${safe}</p>`;
       }).join('');
     }
@@ -2978,34 +3078,129 @@ III - conceder liberdade provisória, com ou sem fiança.`;
         });
       }
 
-      const rawLines = rawText
-        .split(/\n+|(?<=[.;])\s+(?=[A-ZÁÉÍÓÚÂÊÔÃÕÇ§I])/)
-        .map(s => s.replace(/\s+/g, ' ').trim())
-        .filter(s => s.length >= 25);
+      // Remove notas legislativas como "(Incluído pela Lei nº ...)" e monta itens contextualizados com o caput/inciso pai
+      const stripLegNotes = (s) => String(s || '')
+        .replace(/\s*\((?:Incluíd[oa]|Redação\s+dada|Acrescid[oa]|Alterad[oa]|Revogad[oa]|Vigência|Vide|Regulamento)[^)]*\)/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
 
-      const pool = rawLines.length > 0 ? rawLines : [rawText.trim()];
+      const classicLaw = findClassicCode(state.currentLawName);
+      const lawDisplay = classicLaw ? classicLaw.full.replace(/\s*\([^)]*\)$/, '') : (state.currentLawName || 'diploma estudado');
+
+      const normLines = normalizeBrazilianLawText(rawText)
+        .split('\n')
+        .map(l => stripLegNotes(l))
+        .filter(l => l && !isLegalSubtitleLine(l));
+
+      // Constrói enunciados autossuficientes ligando cada inciso/alínea ao seu Art./§/caput pai
+      const contextualPool = [];
+      let curArtRef = '';
+      let curCaput = '';
+      let curPar = '';
+      let curInciso = '';
+
+      for (const line of normLines) {
+        const artM = line.match(/^(Art\.?\s*\d+(?:\.\d{3})*[º°o]?(?:-[A-Z])?|S[úu]mula(?:\s+Vinculante)?(?:\s+n[º°o.]?)?\s*\d+)/i);
+        if (artM) {
+          curArtRef = artM[1].replace(/\s+/g, ' ').trim();
+          curCaput = line.replace(/^Art\.?\s*\d+(?:\.\d{3})*[º°o]?(?:-[A-Z])?[.\s-–—]*/i, '').trim();
+          curPar = '';
+          curInciso = '';
+          if (curCaput.length >= 25 && !/:$/.test(curCaput)) {
+            contextualPool.push({ ref: curArtRef, text: curCaput });
+          }
+          continue;
+        }
+
+        if (/^(?:§\s*\d|Parágrafo\s+único)/i.test(line)) {
+          const parM = line.match(/^(§\s*\d+[º°o]?(?:-[A-Z])?|Parágrafo\s+único)/i);
+          curPar = line.replace(/^(?:§\s*\d+[º°o]?(?:-[A-Z])?|Parágrafo\s+único)[.\s-–—]*/i, '').trim();
+          curInciso = '';
+          const ref = curArtRef ? `${curArtRef}, ${parM ? parM[1] : ''}`.trim() : (parM ? parM[1] : '');
+          if (curPar.length >= 25 && !/:$/.test(curPar)) {
+            contextualPool.push({ ref, text: curPar });
+          }
+          continue;
+        }
+
+        if (/^[IVXLCDM]{1,6}\s*[-–—]/i.test(line)) {
+          const incBody = line.replace(/^[IVXLCDM]{1,6}\s*[-–—]\s*/i, '').trim();
+          curInciso = incBody;
+          const parentLead = (curPar && /:$/.test(curPar)) ? curPar : curCaput;
+          if (!/:$/.test(incBody)) {
+            const combined = parentLead
+              ? `${parentLead.replace(/:\s*$/, '')}: ${incBody}`
+              : incBody;
+            if (combined.length >= 25) {
+              contextualPool.push({ ref: curArtRef, text: combined });
+            }
+          }
+          continue;
+        }
+
+        if (/^[a-z]\)\s+/i.test(line)) {
+          const alBody = line.replace(/^[a-z]\)\s+/i, '').trim();
+          const parentLead = (curPar && /:$/.test(curPar)) ? curPar : curCaput;
+          const midLead = curInciso ? curInciso.replace(/:\s*$/, '') : '';
+          let combined = alBody;
+          if (parentLead && midLead) {
+            combined = `${parentLead.replace(/:\s*$/, '')} ${midLead.toLowerCase()} ${alBody}`;
+          } else if (parentLead) {
+            combined = `${parentLead.replace(/:\s*$/, '')}: ${alBody}`;
+          }
+          if (combined.length >= 25) {
+            contextualPool.push({ ref: curArtRef, text: combined });
+          }
+          continue;
+        }
+
+        if (/^Pena\s*[-–—]/i.test(line) && curCaput) {
+          const combined = `Para a conduta "${curCaput.replace(/[:.;]+$/, '')}", a lei prevê: ${line}`;
+          contextualPool.push({ ref: curArtRef, text: combined });
+          continue;
+        }
+
+        if (line.length >= 25) {
+          contextualPool.push({ ref: curArtRef, text: line });
+        }
+      }
+
+      if (!contextualPool.length) {
+        contextualPool.push({ ref: '', text: stripLegNotes(rawText) || rawText.trim() });
+      }
+
       const questions = [];
 
       const inversions = [
+        { re: /\bficam\s+sujeitos\b/i, rep: 'não ficam sujeitos', tag: 'Exceção', note: 'A norma determina expressamente que ficam sujeitos, e não exclui a aplicação.' },
+        { re: /\baplica-se\b/i, rep: 'não se aplica', tag: 'Exceção', note: 'O dispositivo afirma que aplica-se a regra, e não a afasta.' },
+        { re: /\bconsidera-se\b/i, rep: 'não se considera', tag: 'Literalidade', note: 'A norma afirma expressamente que considera-se.' },
+        { re: /\bpode\s+reduzir\b/i, rep: 'não pode reduzir', tag: 'Competência', note: 'O dispositivo autoriza o juiz a reduzir a pena.' },
         { re: /\bdeverá\b/i, rep: 'poderá facultativamente', tag: 'Competência', note: 'O texto usa "deverá" (obrigação), não faculdade.' },
         { re: /\bdeverão\b/i, rep: 'poderão facultativamente', tag: 'Competência', note: 'O texto usa "deverão" (dever legal), não mera faculdade.' },
         { re: /\bpoderá\b/i, rep: 'deverá obrigatoriamente', tag: 'Competência', note: 'O texto usa "poderá" (faculdade), não obrigação absoluta.' },
         { re: /\bvedad([oa]s?)\b/i, rep: 'expressamente permitid$1', tag: 'Exceção', note: 'O texto veda a conduta, não a permite.' },
         { re: /\bproibid([oa]s?)\b/i, rep: 'autorizad$1', tag: 'Exceção', note: 'O texto proíbe a conduta.' },
+        { re: /\bainda\s+que\b/i, rep: 'exceto quando', tag: 'Exceção', note: 'O texto usa "ainda que" (inclusão), não exceção.' },
+        { re: /\bembora\b/i, rep: 'exceto quando', tag: 'Exceção', note: 'O texto usa "embora" (concessão/inclusão), não exclusão.' },
         { re: /\bimediatamente\b/i, rep: 'no prazo de 48 horas', tag: 'Prazo', note: 'A norma exige cumprimento imediato.' },
         { re: /\bsalvo\b/i, rep: 'inclusive', tag: 'Exceção', note: 'O texto traz uma exceção ("salvo"), não inclusão.' },
         { re: /\bexceto\b/i, rep: 'incluindo', tag: 'Exceção', note: 'O texto traz uma exceção ("exceto").' },
-        { re: /\bressalvad([oa]s?)\b/i, rep: 'excluíd$1 em definitivo', tag: 'Exceção', note: 'O texto faz uma ressalva expressa.' },
+        { re: /\bsempre\b/i, rep: 'nunca', tag: 'Exceção', note: 'Houve inversão entre "sempre" e "nunca".' },
+        { re: /\bnunca\b/i, rep: 'sempre', tag: 'Exceção', note: 'Houve inversão entre "nunca" e "sempre".' },
         { re: /\b(\d+)\s*(?:\([^)]+\)\s*)?(horas?|dias?|meses?|anos?)\b/i, rep: (m, num, unit) => `${parseInt(num, 10) * 2} ${unit}`, tag: 'Prazo', note: 'O prazo literal na norma é diferente do apresentado.' },
-        { re: /\bnão\b/i, rep: 'sempre', tag: 'Literalidade', note: 'Houve inversão da negativa prevista na norma.' }
+        { re: /\bnão\b/i, rep: 'sempre', tag: 'Literalidade', note: 'Houve inversão da negativa ("não") prevista na norma.' }
       ];
 
       for (let i = 0; i < needed; i++) {
-        const sentence = pool[i % pool.length];
-        const shortSnippet = sentence.length > 220 ? sentence.slice(0, 217) + '...' : sentence;
+        const item = contextualPool[i % contextualPool.length];
+        const sentence = item.text.replace(/[;:\s]+$/, '.');
+        const shortSnippet = sentence.length > 260 ? sentence.slice(0, 257) + '...' : sentence;
+        const refPrefix = item.ref ? `De acordo com o ${lawDisplay} (${item.ref}), ` : `De acordo com o ${lawDisplay}, `;
+
         let matchedRule = null;
         for (const rule of inversions) {
-          if (rule.re.test(sentence)) { matchedRule = rule; break; }
+          if (rule.re.test(shortSnippet)) { matchedRule = rule; break; }
         }
         const tag = matchedRule ? matchedRule.tag : 'Literalidade';
         const makeFalse = i % 2 === 1;
@@ -3013,55 +3208,77 @@ III - conceder liberdade provisória, com ou sem fiança.`;
         if (format === 'ce') {
           if (makeFalse && matchedRule) {
             const mutated = shortSnippet.replace(matchedRule.re, matchedRule.rep);
+            const lcMutated = mutated.charAt(0).toLowerCase() + mutated.slice(1);
             questions.push({
               tag,
-              question: `Conforme o trecho estudado: "${mutated}"`,
+              question: `${refPrefix}${lcMutated}`,
               options: ['Certo', 'Errado'],
               correctIndex: 1,
-              explain: `${matchedRule.note} Texto original: "${shortSnippet}"`
+              explain: `${matchedRule.note} Redação correta: "${shortSnippet}"`
             });
           } else if (makeFalse) {
+            const lcOrig = shortSnippet.charAt(0).toLowerCase() + shortSnippet.slice(1);
             questions.push({
               tag: 'Exceção',
-              question: `O trecho estudado dispõe o contrário do seguinte enunciado, vedando expressamente que: "${shortSnippet}"`,
+              question: `${refPrefix}não se aplica a regra segundo a qual ${lcOrig}`,
               options: ['Certo', 'Errado'],
               correctIndex: 1,
-              explain: `Na verdade, o texto afirma literalmente: "${shortSnippet}"`
+              explain: `Errado. A norma estabelece exatamente que: "${shortSnippet}"`
             });
           } else {
+            const lcOrig = shortSnippet.charAt(0).toLowerCase() + shortSnippet.slice(1);
             questions.push({
               tag,
-              question: `Está de acordo com a literalidade da norma estudada: "${shortSnippet}"`,
+              question: `${refPrefix}${lcOrig}`,
               options: ['Certo', 'Errado'],
               correctIndex: 0,
-              explain: `Correto. Reprodução fiel do trecho estudado.`
+              explain: `Correto. Reprodução fiel do ${lawDisplay}${item.ref ? ' (' + item.ref + ')' : ''}.`
             });
           }
         } else {
+          // Prioridade 1: omitir palavras de destaque (ainda que, sempre, nunca, não, exceto, salvo)
+          const kwMatch = shortSnippet.match(/(?<![A-Za-zÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç])(ainda\s+que|sempre|nunca|não|exceto|salvo)(?![A-Za-zÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç])/i);
+          const fracMatch = shortSnippet.match(/\b(?:de\s+(?:um|dois|três|1\/\d+|2\/\d+)\s*(?:\([^)]+\)\s*)?(?:sexto|terço|terços|quarto|metade)?\s+(?:a|até\s+a|à)\s+(?:um\s+terço|dois\s+terços|metade|dobro|triplo|\d+\/\d+)|\d+\/\d+|um\s+sexto|um\s+terço|dois\s+terços|metade|dobro|triplo)\b/i);
           const deadlineMatch = shortSnippet.match(/\b\d+\s*(?:\([^)]+\)\s*)?(?:horas?|dias?|meses?|anos?)\b/i);
+
           let targetWord = null;
           let distractors = [];
-          if (deadlineMatch) {
+          let mcTag = tag;
+
+          if (kwMatch) {
+            targetWord = kwMatch[0];
+            mcTag = 'Exceção';
+            const kwPool = ['sempre', 'nunca', 'não', 'exceto', 'ainda que', 'salvo', 'inclusive', 'somente'];
+            distractors = shuffleArray(kwPool.filter(w => w.toLowerCase() !== targetWord.toLowerCase())).slice(0, 3);
+          } else if (fracMatch) {
+            targetWord = fracMatch[0];
+            mcTag = 'Fração/Pena';
+            const fracPool = ['de um sexto a um terço', 'de um terço até a metade', '1/3', '1/6', '2/3', 'metade', 'em dobro', 'triplo'];
+            distractors = shuffleArray(fracPool.filter(w => w.toLowerCase() !== targetWord.toLowerCase())).slice(0, 3);
+          } else if (deadlineMatch) {
             targetWord = deadlineMatch[0];
+            mcTag = 'Prazo';
             distractors = ['48 horas', '72 horas', '15 dias', '30 dias', '5 dias', '10 dias'].filter(d => d.toLowerCase() !== targetWord.toLowerCase()).slice(0, 3);
           } else {
             const words = shortSnippet.match(/[A-Za-zÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç]{6,}/g) || [];
             targetWord = words.length > 0 ? words[Math.min(words.length - 1, (i + 2) % words.length)] : 'norma';
-            const otherWords = (rawText.match(/[A-Za-zÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç]{6,}/g) || [])
+            const otherWords = (normLines.join(' ').match(/[A-Za-zÁÉÍÓÚÂÊÔÃÕÇáéíóúâêôãõç]{6,}/g) || [])
               .filter(w => w.toLowerCase() !== targetWord.toLowerCase());
             distractors = shuffleArray([...new Set(otherWords)]).slice(0, 3);
             while (distractors.length < 3) {
-              const fallbacks = ['facultativamente', 'excepcionalmente', 'imediatamente', 'obrigatoriamente'];
+              const fallbacks = ['sempre', 'nunca', 'exceto', 'salvo'];
               const pick = fallbacks[distractors.length];
               if (!distractors.includes(pick) && pick.toLowerCase() !== targetWord.toLowerCase()) distractors.push(pick);
               else distractors.push(`alternativa ${distractors.length + 1}`);
             }
           }
+
           const masked = shortSnippet.replace(targetWord, '__________');
+          const lcMasked = masked.charAt(0).toLowerCase() + masked.slice(1);
           const optsRaw = shuffleArray([{ text: targetWord, ok: true }, ...distractors.map(d => ({ text: d, ok: false }))]);
           questions.push({
-            tag: deadlineMatch ? 'Prazo' : tag,
-            question: `Complete exatamente conforme a literalidade do trecho estudado: "${masked}"`,
+            tag: mcTag,
+            question: `Complete conforme o ${lawDisplay}${item.ref ? ' (' + item.ref + ')' : ''}: "${lcMasked}"`,
             options: optsRaw.map(o => o.text),
             correctIndex: optsRaw.findIndex(o => o.ok),
             explain: `Termo literal da norma: "${targetWord}".`
@@ -3079,7 +3296,11 @@ III - conceder liberdade provisória, com ou sem fiança.`;
 
       const prompt = `Você é um examinador rigoroso de concursos jurídicos brasileiros.
 Com base EXCLUSIVAMENTE no trecho de lei ou súmulas (STF/STJ) abaixo, crie exatamente ${needed} questões inéditas no formato ${fmtDesc}.
-Foque em prazos, exceções, competências, entendimentos consolidados e detalhes literais da norma ou súmula.
+REGRAS OBRIGATÓRIAS:
+1. NUNCA cobre títulos, rubricas marginais ou subtítulos (como nomes de crimes ou capítulos); cobre EXCLUSIVAMENTE o conteúdo normativo dos artigos, parágrafos, incisos, penas ou súmulas.
+2. Foque em prazos, frações, exceções, competências, entendimentos consolidados e detalhes literais da norma.
+3. No formato Múltipla Escolha, priorize questões de preenchimento de lacuna (__________) omitindo palavras de destaque/exceção (sempre, nunca, não, exceto, ainda que, salvo), prazos ou frações.
+4. Todo enunciado deve ser 100% contextualizado (citando o diploma legal e o contexto do caput ao cobrar incisos ou alíneas — nunca deixe uma alínea isolada sem explicar a que regra se refere, e remova notas como "(Incluído pela Lei...)").
 Responda APENAS com um JSON válido (sem markdown, sem crases) no formato de array com ${needed} objetos:
 [
   {
@@ -3318,7 +3539,7 @@ ${rawText}`;
       return _sbClient;
     }
 
-    function usernameToPlayerId(name) {
+    function usernameToPlayerId(name, avatar) {
       const slug = String(name || '')
         .trim()
         .toLowerCase()
@@ -3326,8 +3547,9 @@ ${rawText}`;
         .replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, '_')
         .replace(/^_+|_+$/g, '')
-        .slice(0, 28);
-      return slug ? `u_${slug}` : state.playerId;
+        .slice(0, 24);
+      const avCode = avatar ? Array.from(String(avatar)).map(ch => ch.codePointAt(0).toString(16)).join('') : '';
+      return slug ? `u_${slug}_${avCode}` : state.playerId;
     }
 
     async function syncArticleProgressToSupabase(lawCode) {
@@ -3615,26 +3837,73 @@ ${rawText}`;
       }
     }
 
-    async function fetchLegislativeUpdates(showFeedback = false) {
+    async function fetchLegislativeUpdates(showFeedback = false, filterLaw = null, filterYear = null) {
       const sb = getSupabaseClient();
       if (!sb) return;
       try {
-        const { data, error } = await sb
+        let query = sb
           .from('legislative_updates')
-          .select('id,law_code,article_num,article_label,old_body,new_body,detected_at')
+          .select('id,law_code,article_num,article_label,old_body,new_body,change_year,detected_at');
+
+        if (filterLaw && filterLaw !== 'ALL') {
+          query = query.eq('law_code', filterLaw);
+        }
+        if (filterYear && filterYear !== 'ALL') {
+          query = query.eq('change_year', parseInt(filterYear, 10));
+        } else {
+          // Prioriza alterações recentes (desde 2024 até o ano atual)
+          query = query.gte('change_year', 2024);
+        }
+
+        const { data, error } = await query
+          .order('change_year', { ascending: false, nullsFirst: false })
           .order('detected_at', { ascending: false })
-          .limit(60);
+          .limit(300);
+
         if (error) return;
-        state.legislativeUpdates = Array.isArray(data) ? data : [];
-        updateLegislativeAlertUI(showFeedback);
+        let rows = Array.isArray(data) ? data : [];
+
+        // Se ainda não houver registros com change_year >= 2024 nesse filtro, busca sem corte de ano
+        if (!rows.length && (!filterYear || filterYear === 'ALL')) {
+          let fbQuery = sb
+            .from('legislative_updates')
+            .select('id,law_code,article_num,article_label,old_body,new_body,change_year,detected_at');
+          if (filterLaw && filterLaw !== 'ALL') fbQuery = fbQuery.eq('law_code', filterLaw);
+          const { data: fbData } = await fbQuery
+            .order('change_year', { ascending: false, nullsFirst: false })
+            .order('detected_at', { ascending: false })
+            .limit(200);
+          if (Array.isArray(fbData)) rows = fbData;
+        }
+
+        state.legislativeUpdates = rows;
+        if (!filterLaw && !filterYear) {
+          updateLegislativeAlertUI(showFeedback);
+        }
         if (state.view === 'updates') renderLegislativeUpdates();
-        if (showFeedback) showToast('Atualizações legislativas verificadas!', 'success');
+        if (showFeedback) showToast('Atualizações legislativas carregadas!', 'success');
       } catch (e) {}
+    }
+
+    function isWithinLastTwoMonths(u) {
+      const cutoff = new Date();
+      cutoff.setMonth(cutoff.getMonth() - 2);
+      // Ignora importações históricas de anos anteriores ao ano de corte
+      if (u.change_year && Number(u.change_year) < cutoff.getFullYear()) {
+        return false;
+      }
+      if (!u.detected_at) return false;
+      const dt = new Date(u.detected_at);
+      if (Number.isNaN(dt.getTime())) return false;
+      return dt >= cutoff;
     }
 
     function updateLegislativeAlertUI(notifyToast = false) {
       const list = state.legislativeUpdates || [];
-      const unread = list.filter(u => Number(u.id) > (state.lastSeenUpdateId || 0));
+      // Só notifica alterações ocorridas nos últimos 2 meses a partir da data de acesso
+      const unread = list.filter(u =>
+        Number(u.id) > (state.lastSeenUpdateId || 0) && isWithinLastTwoMonths(u)
+      );
       const badge = $('tab-updates-badge');
       const banner = $('legislative-alert-banner');
       const bannerTxt = $('legislative-alert-text');
@@ -3671,10 +3940,31 @@ ${rawText}`;
         filterSel.value = codes.includes(prevVal) ? prevVal : 'ALL';
       }
 
+      const yearSel = $('filter-updates-year');
+      const prevYear = yearSel ? yearSel.value : 'ALL';
+      const currentYear = Math.max(2026, new Date().getFullYear());
+      const baseYears = [];
+      for (let y = currentYear; y >= 2024; y--) baseYears.push(y);
+      const years = [...new Set([
+        ...baseYears,
+        ...(state.legislativeUpdates || [])
+          .map(u => u.change_year || (u.detected_at ? new Date(u.detected_at).getFullYear() : null))
+          .filter(y => y && y >= 2024)
+      ])].sort((a, b) => b - a);
+      if (yearSel) {
+        yearSel.innerHTML = '<option value="ALL">2024 até hoje</option>' +
+          years.map(y => `<option value="${y}">${y}</option>`).join('');
+        yearSel.value = years.map(String).includes(prevYear) ? prevYear : 'ALL';
+      }
+
       const selectedLaw = filterSel ? filterSel.value : 'ALL';
-      const rows = (state.legislativeUpdates || []).filter(u =>
-        selectedLaw === 'ALL' || u.law_code === selectedLaw
-      );
+      const selectedYear = yearSel ? yearSel.value : 'ALL';
+      const rows = (state.legislativeUpdates || []).filter(u => {
+        const lawOk = selectedLaw === 'ALL' || u.law_code === selectedLaw;
+        const uYear = String(u.change_year || (u.detected_at ? new Date(u.detected_at).getFullYear() : ''));
+        const yearOk = selectedYear === 'ALL' || uYear === selectedYear;
+        return lawOk && yearOk;
+      });
 
       const tbody = $('updates-tbody');
       if (!tbody) return;
@@ -3703,7 +3993,7 @@ ${rawText}`;
               <div class="space-y-1">
                 <span class="inline-block px-2 py-0.5 rounded bg-sky-500/15 border border-sky-500/35 text-xs font-mono font-bold text-sky-400">${escapeHtml(u.law_code)}</span>
                 <p class="font-bold text-slate-100">${escapeHtml(u.article_label || ('Art. ' + u.article_num))}</p>
-                <p class="text-[10px] font-mono text-slate-400">${escapeHtml(dt)}</p>
+                <p class="text-[10px] font-mono font-bold text-amber-300">${u.change_year ? 'Ano ' + escapeHtml(String(u.change_year)) : escapeHtml(dt)}</p>
                 ${isUnread ? '<span class="inline-block text-[9px] px-1.5 py-0.5 rounded bg-rose-500 text-white font-bold uppercase">Novo</span>' : ''}
               </div>
             </td>
@@ -4570,8 +4860,22 @@ ${rawText}`;
       $('tab-ranking').addEventListener('click', () => switchView('ranking'));
       $('tab-atualizacoes').addEventListener('click', () => switchView('updates'));
       $('btn-open-updates-from-banner').addEventListener('click', () => switchView('updates'));
-      $('filter-updates-law').addEventListener('change', renderLegislativeUpdates);
-      $('btn-refresh-updates').addEventListener('click', () => fetchLegislativeUpdates(true));
+      const reloadFilteredUpdates = () => {
+        const lawVal = $('filter-updates-law').value;
+        const yearVal = $('filter-updates-year').value;
+        if (isSupabaseConfigured()) {
+          fetchLegislativeUpdates(false, lawVal, yearVal);
+        } else {
+          renderLegislativeUpdates();
+        }
+      };
+      $('filter-updates-law').addEventListener('change', reloadFilteredUpdates);
+      $('filter-updates-year').addEventListener('change', reloadFilteredUpdates);
+      $('close-modal-welcome').addEventListener('click', () => $('modal-welcome').classList.add('hidden'));
+      $('btn-start-after-welcome').addEventListener('click', () => $('modal-welcome').classList.add('hidden'));
+      $('btn-refresh-updates').addEventListener('click', () => {
+        fetchLegislativeUpdates(true, $('filter-updates-law').value, $('filter-updates-year').value);
+      });
       $('btn-mark-updates-read').addEventListener('click', () => {
         const maxId = (state.legislativeUpdates || []).reduce((m, u) => Math.max(m, Number(u.id) || 0), state.lastSeenUpdateId || 0);
         state.lastSeenUpdateId = maxId;
@@ -4982,15 +5286,12 @@ ${rawText}`;
         const picker = $('avatar-picker');
         if (!picker) return;
         picker.innerHTML = AVATAR_POOL.map(em => {
-          const isTaken = takenAvatarsSet.has(em) && !(state.profileCreated && state.playerAvatar === em);
-          const isSel = em === selectedAvatar && !isTaken;
-          const cls = isTaken
-            ? 'avatar-opt h-10 rounded-lg border border-slate-700 bg-slate-900 opacity-35 cursor-not-allowed text-lg flex items-center justify-center relative'
-            : `avatar-opt h-10 rounded-lg border border-slate-700 bg-slate-950 text-lg flex items-center justify-center hover:scale-105 transition ${isSel ? 'font-ctrl-active' : ''}`;
-          return `<button type="button" data-avatar="${em}" ${isTaken ? 'disabled title="Emoji já em uso por outro jogador"' : ''} class="${cls}">${em}${isTaken ? '<span class="absolute -bottom-1 text-[8px] font-bold">✕</span>' : ''}</button>`;
+          const isSel = em === selectedAvatar;
+          const cls = `avatar-opt h-10 rounded-lg border border-slate-700 bg-slate-950 text-lg flex items-center justify-center hover:scale-105 transition ${isSel ? 'font-ctrl-active' : ''}`;
+          return `<button type="button" data-avatar="${em}" class="${cls}">${em}</button>`;
         }).join('');
 
-        picker.querySelectorAll('.avatar-opt:not([disabled])').forEach(btn => {
+        picker.querySelectorAll('.avatar-opt').forEach(btn => {
           btn.addEventListener('click', () => {
             selectedAvatar = btn.dataset.avatar;
             renderAvatarGrid();
@@ -4999,32 +5300,8 @@ ${rawText}`;
       }
 
       async function refreshTakenAvatars() {
-        takenAvatarsSet = new Set();
         const note = $('avatar-taken-note');
-        const sb = getSupabaseClient();
-        if (!sb) {
-          if (note) note.textContent = '20 opções exclusivas';
-          renderAvatarGrid();
-          return;
-        }
-        try {
-          const { data } = await sb.from('leaderboard').select('player_id,avatar');
-          if (Array.isArray(data)) {
-            data.forEach(row => {
-              if (row.avatar && row.player_id !== state.playerId) {
-                takenAvatarsSet.add(row.avatar);
-              }
-            });
-          }
-          // Auto-select first free emoji if current selection is taken
-          if (takenAvatarsSet.has(selectedAvatar)) {
-            const firstFree = AVATAR_POOL.find(em => !takenAvatarsSet.has(em));
-            if (firstFree) selectedAvatar = firstFree;
-          }
-          if (note) note.textContent = `${AVATAR_POOL.length - takenAvatarsSet.size} disponíveis`;
-        } catch (e) {
-          if (note) note.textContent = '20 opções exclusivas';
-        }
+        if (note) note.textContent = 'Combinação nome + emoji é única';
         renderAvatarGrid();
       }
 
@@ -5037,11 +5314,12 @@ ${rawText}`;
         $('auth-tab-login').className = !isReg
           ? 'px-3 py-2 rounded-lg border text-xs font-bold transition font-ctrl-active'
           : 'px-3 py-2 rounded-lg border border-slate-700 bg-slate-950 text-xs font-bold text-slate-300 transition';
-        $('avatar-picker-section').classList.toggle('hidden', !isReg);
+        // Mantém o seletor de emoji visível também no login para diferenciar homônimos
+        $('avatar-picker-section').classList.remove('hidden');
         $('btn-save-profile').textContent = isReg ? 'Criar Conta' : 'Entrar na Conta';
         $('auth-mode-desc').innerHTML = isReg
-          ? 'Cadastre um <strong>nome de usuário único</strong>, uma <strong>senha/PIN</strong> e escolha um <strong>emoji exclusivo</strong> (nenhum outro jogador poderá repetir o seu nome ou emoji).'
-          : 'Digite o <strong>nome de usuário</strong> e a <strong>senha/PIN</strong> que você cadastrou para recuperar seu XP, streak, medalhas e artigos lidos.';
+          ? 'Cadastre seu <strong>nome de usuário + emoji</strong> e uma <strong>senha/PIN</strong>. Outros jogadores podem usar o mesmo emoji — apenas a combinação exata <strong>nome + emoji</strong> não pode se repetir.'
+          : 'Digite seu <strong>nome de usuário</strong>, selecione o <strong>seu emoji</strong> e informe a <strong>senha/PIN</strong> para recuperar sua progressão na nuvem.';
       }
 
       const openProfileModal = () => {
@@ -5067,7 +5345,8 @@ ${rawText}`;
           return;
         }
 
-        const newId = usernameToPlayerId(val);
+        const newId = usernameToPlayerId(val, selectedAvatar);
+        const legacyId = usernameToPlayerId(val, '').replace(/_$/, '');
         const pinHash = await hashSecret(pin);
         const sb = getSupabaseClient();
         const btn = $('btn-save-profile');
@@ -5075,28 +5354,24 @@ ${rawText}`;
 
         try {
           if (sb) {
+            // Verifica combinação exata (nome + emoji) ou conta legada com o mesmo nome + emoji
             const { data: existingRows, error: checkErr } = await sb
               .from('leaderboard')
               .select('player_id,player_name,avatar,pin_hash')
-              .eq('player_id', newId)
-              .limit(1);
+              .or(`player_id.eq.${newId},and(player_id.eq.${legacyId},avatar.eq.${selectedAvatar}),player_id.eq.${legacyId}`)
+              .limit(5);
             if (checkErr) throw new Error(checkErr.message || 'Erro ao consultar conta');
-            const existing = existingRows && existingRows[0];
+            const rowsArr = Array.isArray(existingRows) ? existingRows : [];
+            const exactCombo = rowsArr.find(r =>
+              r.player_id === newId ||
+              (r.player_name && r.player_name.trim().toLowerCase() === val.toLowerCase() && r.avatar === selectedAvatar)
+            );
+            const legacyFallback = rowsArr.find(r => r.player_id === legacyId && !r.avatar);
+            const existing = exactCombo || legacyFallback || null;
 
             if (authMode === 'register') {
-              if (existing) {
-                showToast('Este nome de usuário já está em uso! Escolha outro ou clique em "Já tenho conta (Entrar)".', 'warn');
-                return;
-              }
-              // Verify emoji uniqueness right before insert
-              const { data: avRows } = await sb
-                .from('leaderboard')
-                .select('player_id')
-                .eq('avatar', selectedAvatar)
-                .limit(1);
-              if (avRows && avRows.length > 0) {
-                showToast(`O emoji ${selectedAvatar} acabou de ser escolhido por outro jogador. Escolha outro!`, 'warn');
-                await refreshTakenAvatars();
+              if (exactCombo) {
+                showToast(`A combinação ${selectedAvatar} ${val} já existe! Escolha outro emoji, outro nome ou clique em "Já tenho conta (Entrar)".`, 'warn');
                 return;
               }
 
@@ -5112,6 +5387,9 @@ ${rawText}`;
               if (state.view === 'medals') renderMedalsWall();
               if (state.view === 'ranking') fetchGlobalRanking(false);
               $('modal-profile').classList.add('hidden');
+              $('welcome-title').textContent = `Bem-vindo(a), ${selectedAvatar} ${val}!`;
+              $('modal-welcome').classList.remove('hidden');
+              if (window.lucide) lucide.createIcons();
               showToast(`Conta ${selectedAvatar} ${val} criada com sucesso!`, 'success');
             } else {
               // Login mode
